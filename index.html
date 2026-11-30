@@ -733,7 +733,7 @@
       toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.success}`;
       toast.innerHTML = `
         <i data-lucide="${icons[type] || 'check-circle-2'}" class="w-4 h-4 shrink-0"></i>
-        <span>${message}</span>
+        <span>${String(message).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>
       `;
       container.appendChild(toast);
       if (window.lucide) lucide.createIcons();
@@ -4148,6 +4148,7 @@
       try { await ensureReview(resultId); }
       catch (err) { showToast('Could not load the answer review: ' + (err.message || err), 'error'); }
     }
+    state.activeRoute = isAdminUser() ? 'results' : 'my-results';
     originalViewResult(resultId);
   };
 

@@ -1847,7 +1847,7 @@
                       <td class="py-4 px-4">
                         ${examYearTag(s)}
                       </td>
-                      <td class="py-4 px-4 text-slate-600 text-xs">${s.phone || 'N/A'}</td>
+                      <td class="py-4 px-4 text-slate-600 text-xs">${s.phone || 'N/A'}${s.whatsapp ? `<div class="text-[11px] text-emerald-700 font-semibold mt-0.5">WhatsApp: ${String(s.whatsapp).replace(/</g,'&lt;')}</div>` : ''}${s.nic ? `<div class="text-[11px] text-slate-500 font-mono mt-0.5">NIC: ${String(s.nic).replace(/</g,'&lt;')}</div>` : ''}</td>
                       <td class="py-4 px-4">
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${s.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
                           <span class="w-1.5 h-1.5 rounded-full ${s.status === 'Active' ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
@@ -3690,7 +3690,7 @@
   }
 
   function mapStudent(r) {
-    return { id: r.id, name: r.name, email: r.email || '', phone: r.phone || '', batch: r.batch, examYearId: r.exam_year_id || null, status: r.status, role: 'student' };
+    return { id: r.id, name: r.name, email: r.email || '', phone: r.phone || '', batch: r.batch, examYearId: r.exam_year_id || null, nic: r.nic || '', whatsapp: r.whatsapp || '', address: r.address || '', status: r.status, role: 'student' };
   }
   function mapResult(r) {
     return {
@@ -4018,6 +4018,10 @@
                 '<option value="Inactive"' + (existing && existing.status === 'Inactive' ? ' selected' : '') + '>Inactive</option>' +
               '</select></div>' +
           '</div>' +
+          (existing ? '<div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-sm space-y-1"><div class="text-xs font-bold uppercase text-slate-500 mb-1">Filled in by the student</div>' +
+            '<div><span class="text-slate-500">NIC:</span> <strong>' + escAttr(existing.nic || '\u2014') + '</strong></div>' +
+            '<div><span class="text-slate-500">WhatsApp:</span> <strong>' + escAttr(existing.whatsapp || '\u2014') + '</strong></div>' +
+            '<div><span class="text-slate-500">Address:</span> <strong>' + escAttr(existing.address || '\u2014') + '</strong></div></div>' : '') +
           '<div class="pt-4 flex justify-end gap-2.5 border-t border-slate-100">' +
             '<button type="button" onclick="closeCustomModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>' +
             '<button type="submit" id="stu-save-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm">' + (existing ? 'Update Student' : 'Save Student') + '</button>' +
@@ -4529,6 +4533,46 @@
   };
 })();
 
+</script>
+<script>
+/* Student profile: the student fills NIC, WhatsApp and Address; admin can see them. */
+(function () {
+  'use strict';
+  var origProfile = window.renderStudentProfilePage;
+  function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  window.renderStudentProfilePage = function () {
+    var u = state.currentUser;
+    var cls = 'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-red-500';
+    var lab = 'block text-xs font-bold uppercase text-slate-600 mb-1';
+    var done = u.nic && u.whatsapp && u.address;
+    return '<div class="max-w-xl space-y-6">' + origProfile() +
+      '<div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">' +
+        '<div class="flex items-center justify-between"><h3 class="font-extrabold text-slate-900">My Details</h3>' +
+        '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold ' + (done ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700') + '">' + (done ? 'Complete' : 'Please complete') + '</span></div>' +
+        '<p class="text-xs text-slate-500 mt-1">Fill in your details. Your teacher can see them. You can update them any time.</p>' +
+        '<form onsubmit="saveMyProfile(event)" class="space-y-4 mt-4">' +
+          '<div><label class="' + lab + '">NIC Number</label><input type="text" id="my-nic" maxlength="12" value="' + esc(u.nic) + '" placeholder="e.g. 200512345678 or 951234567V" class="' + cls + ' font-mono" /></div>' +
+          '<div><label class="' + lab + '">WhatsApp Number</label><input type="tel" id="my-wa" maxlength="16" value="' + esc(u.whatsapp) + '" placeholder="e.g. 0771234567" class="' + cls + '" /></div>' +
+          '<div><label class="' + lab + '">Address</label><textarea id="my-address" rows="3" maxlength="300" placeholder="House no, street, city" class="' + cls + '">' + esc(u.address) + '</textarea></div>' +
+          '<div class="flex justify-end"><button type="submit" id="my-save" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm">Save My Details</button></div>' +
+        '</form></div></div>';
+  };
+  window.saveMyProfile = async function (e) {
+    e.preventDefault();
+    var nic = document.getElementById('my-nic').value.trim().toUpperCase();
+    var wa = document.getElementById('my-wa').value.trim();
+    var addr = document.getElementById('my-address').value.trim();
+    if (nic && !/^([0-9]{9}[VX]|[0-9]{12})$/.test(nic)) { showToast('NIC is not valid. Use 12 digits, or 9 digits + V.', 'error'); return; }
+    if (wa && !/^\+?[0-9 ]{9,15}$/.test(wa)) { showToast('WhatsApp number is not valid.', 'error'); return; }
+    var btn = document.getElementById('my-save'); btn.disabled = true; btn.textContent = 'Saving\u2026';
+    var res = await window.__classproSb.rpc('student_update_profile', { p_nic: nic, p_whatsapp: wa, p_address: addr });
+    btn.disabled = false; btn.textContent = 'Save My Details';
+    if (res.error) { showToast('Could not save: ' + res.error.message, 'error'); return; }
+    [state.currentUser].concat(state.data.users.filter(function (x) { return x.id === state.currentUser.id; })).forEach(function (x) { x.nic = nic; x.whatsapp = wa; x.address = addr; });
+    showToast('Your details were saved.', 'success');
+    render();
+  };
+})();
 </script>
 </body>
 </html>

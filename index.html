@@ -600,7 +600,7 @@
        2. INITIAL DEMO SEED DATA & LOCALSTORAGE STORE
        ========================================================================== */
     const STORAGE_KEY = 'classpro_v1_state';
-    const AVAILABLE_BATCHES = ['2026 A/L', '2027 A/L', '2028 A/L'];
+    const AVAILABLE_BATCHES = []; // filled dynamically from the exam_years table (no fixed list)
 
     const DEFAULT_DATA = { settings: { instituteName: "Ishan Chamara Accounting Classes", academicYear: "2027–2028 A/L", defaultPassMark: 50, contactEmail: "Add teacher contact email in Settings" }, users: [], papers: [], results: [] };
 
@@ -630,8 +630,8 @@
     let examTimerInterval = null;
 
     function normalizeBatchCode(rawBatch) {
-      if (!rawBatch) return '2026 A/L';
-      const match = String(rawBatch).match(/\b(2026|2027|2028)\s*A\/L\b/i);
+      if (!rawBatch) return '';
+      const match = String(rawBatch).match(/\b(\d{4})\s*A\/L\b/i);
       return match ? `${match[1]} A/L` : rawBatch;
     }
 
@@ -1481,6 +1481,7 @@
       if (state.currentUser.role === 'admin') {
         return [
           { id: 'dashboard', label: t('dashboard'), icon: 'layout-dashboard' },
+          { id: 'exam-years', label: 'Exam Years', icon: 'calendar-range' },
           { id: 'students', label: t('students'), icon: 'users' },
           { id: 'papers', label: t('papers'), icon: 'file-text' },
           { id: 'results', label: t('results'), icon: 'award' },
@@ -1586,7 +1587,7 @@
                 <!-- Role Badge -->
                 <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${isAdmin ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
                   <span class="w-1.5 h-1.5 rounded-full ${isAdmin ? 'bg-red-600' : 'bg-emerald-600'}"></span>
-                  ${isAdmin ? 'Administrator' : user.batch || 'Student'}
+                  ${isAdmin ? 'Administrator' : (examYearUserLabel(user) || 'Student')}
                 </span>
 
                 <!-- Bilingual Language Toggle -->
@@ -1794,7 +1795,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 class="text-2xl font-extrabold text-slate-900">${t('students')}</h1>
-              <p class="text-sm text-slate-500 mt-0.5">Manage enrolled students, batch assignments, and account status.</p>
+              <p class="text-sm text-slate-500 mt-0.5">Manage enrolled students, Exam Year assignments, and account status.</p>
             </div>
             <button onclick="openStudentModal()" class="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl shadow-sm flex items-center gap-2 transition self-start">
               <i data-lucide="user-plus" class="w-4 h-4"></i> ${t('addStudent')}
@@ -1821,7 +1822,7 @@
                 <thead>
                   <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/70">
                     <th class="py-3.5 px-6">Student ID & Name</th>
-                    <th class="py-3.5 px-4">Grade / Batch</th>
+                    <th class="py-3.5 px-4">Exam Year</th>
                     <th class="py-3.5 px-4">Contact</th>
                     <th class="py-3.5 px-4">${t('status')}</th>
                     <th class="py-3.5 px-6 text-right">${t('actions')}</th>
@@ -1844,7 +1845,7 @@
                         </div>
                       </td>
                       <td class="py-4 px-4">
-                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${s.batch || 'General'}</span>
+                        ${examYearTag(s)}
                       </td>
                       <td class="py-4 px-4 text-slate-600 text-xs">${s.phone || 'N/A'}</td>
                       <td class="py-4 px-4">
@@ -2027,10 +2028,10 @@
                     </div>
                     <h3 class="font-extrabold text-slate-900 text-base leading-snug mb-2">${paper.title}</h3>
                     <div class="flex flex-wrap items-center gap-1.5 mb-4">
-                      <span class="text-[11px] font-bold text-slate-400 mr-0.5">Batches:</span>
+                      <span class="text-[11px] font-bold text-slate-400 mr-0.5">Exam Years:</span>
                       ${targetBatches.length ? targetBatches.map(b => `
                         <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200/80 text-slate-700 text-[11px] font-bold">${b}</span>
-                      `).join('') : `<span class="text-xs text-rose-500 font-semibold">No batch assigned</span>`}
+                      `).join('') : `<span class="text-xs text-rose-500 font-semibold">No Exam Year assigned</span>`}
                     </div>
 
                     <div class="grid grid-cols-3 gap-2 pt-4 border-t border-slate-100 text-center">
@@ -2071,10 +2072,14 @@
       `;
     }
 
-    function renderBatchSelectorCheckboxes(selectedBatches = ['2026 A/L'], inputName = 'target-batches') {
+    function renderBatchSelectorCheckboxes(selectedBatches = [], inputName = 'target-batches') {
+      const batchChoices = Array.from(new Set([...AVAILABLE_BATCHES, ...selectedBatches])).sort();
+      if (batchChoices.length === 0) {
+        return `<div class="p-4 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs font-semibold">No Exam Years exist yet. Open <strong>Exam Years</strong> in the menu and add one first.</div>`;
+      }
       return `
-        <div class="grid grid-cols-3 gap-2.5">
-          ${AVAILABLE_BATCHES.map(batch => {
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          ${batchChoices.map(batch => {
             const isChecked = selectedBatches.includes(batch);
             return `
               <label class="cursor-pointer select-none">
@@ -2098,12 +2103,12 @@
 
     function openPaperMetadataModal(paperId = null) {
       const existing = paperId ? state.data.papers.find(p => p.id === paperId) : null;
-      const selectedBatches = existing ? getPaperTargetBatches(existing) : ['2026 A/L'];
+      const selectedBatches = existing ? getPaperTargetBatches(existing) : (examYearCode(state.examYearFilter) ? [examYearCode(state.examYearFilter)] : []);
 
       openCustomModal(`
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto">
           <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-            <h3 class="text-lg font-extrabold text-slate-900">${existing ? 'Edit Exam Details & Target Batches' : 'Create New Exam Paper'}</h3>
+            <h3 class="text-lg font-extrabold text-slate-900">${existing ? 'Edit Exam Details & Target Exam Years' : 'Create New Exam Paper'}</h3>
             <button onclick="closeCustomModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
@@ -2119,7 +2124,7 @@
             </div>
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <label class="block text-xs font-bold uppercase text-slate-600">Target Batches (Select 1 or More)</label>
+                <label class="block text-xs font-bold uppercase text-slate-600">Target Exam Years (select 1 or more)</label>
                 <div class="flex items-center gap-2 text-[11px] font-bold text-red-600">
                   <button type="button" onclick="document.querySelectorAll('input[name=\\'pap-batches\\']').forEach(cb => cb.checked = true)" class="hover:underline">Select All</button>
                   <span class="text-slate-300">|</span>
@@ -2157,7 +2162,7 @@
       e.preventDefault();
       const targetBatches = Array.from(document.querySelectorAll('input[name="pap-batches"]:checked')).map(cb => cb.value);
       if (targetBatches.length === 0) {
-        showToast("Please select at least one target batch (e.g., 2026 A/L).", "error");
+        showToast("Please select at least one target Exam Year.", "error");
         return;
       }
 
@@ -2218,7 +2223,7 @@
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
           <div class="flex items-center justify-between pb-4 border-b border-slate-100">
             <div>
-              <h3 class="text-lg font-extrabold text-slate-900">Publish Exam to Batches</h3>
+              <h3 class="text-lg font-extrabold text-slate-900">Publish Exam to Exam Years</h3>
               <p class="text-xs text-slate-500 mt-0.5 truncate max-w-xs">${paper.title}</p>
             </div>
             <button onclick="closeCustomModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
@@ -2228,7 +2233,7 @@
           <form onsubmit="confirmPublishBatchesSubmit(event, '${paper.id}')" class="space-y-4 mt-4">
             <div>
               <div class="flex items-center justify-between mb-2">
-                <label class="block text-xs font-bold uppercase text-slate-600">Select Eligible Student Batches</label>
+                <label class="block text-xs font-bold uppercase text-slate-600">Select Eligible Exam Years</label>
                 <div class="flex items-center gap-2 text-[11px] font-bold text-red-600">
                   <button type="button" onclick="document.querySelectorAll('input[name=\\'pub-batches\\']').forEach(cb => cb.checked = true)" class="hover:underline">All</button>
                   <span class="text-slate-300">|</span>
@@ -2551,7 +2556,7 @@
                     <tr class="hover:bg-slate-50/70 transition">
                       <td class="py-4 px-6">
                         <div class="font-bold text-slate-900">${r.studentName}</div>
-                        <div class="text-xs text-slate-400 font-mono">${r.studentId} • ${r.submittedAt}</div>
+                        <div class="text-xs text-slate-400 font-mono">${r.studentId} • ${examYearText(r.studentId)} • ${r.submittedAt}</div>
                       </td>
                       <td class="py-4 px-4">
                         <div class="font-medium text-slate-800 max-w-xs truncate">${r.paperTitle}</div>
@@ -2638,7 +2643,7 @@
               <div>
                 <div class="text-[11px] font-bold uppercase text-slate-400">Candidate Name</div>
                 <div class="font-bold text-slate-900 text-sm mt-0.5">${result.studentName}</div>
-                <div class="text-xs text-slate-500 font-mono">${result.studentId}</div>
+                <div class="text-xs text-slate-500 font-mono">${result.studentId} • ${examYearText(result.studentId)}</div>
               </div>
               <div>
                 <div class="text-[11px] font-bold uppercase text-slate-400">Examination</div>
@@ -2732,7 +2737,7 @@
         <div class="space-y-6">
           <div>
             <h1 class="text-2xl font-extrabold text-slate-900">${t('analytics')}</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Batch-wide score distribution, pass rates, and subject performance breakdown.</p>
+            <p class="text-sm text-slate-500 mt-0.5">Exam-year based score distribution, pass rates, and subject performance breakdown.</p>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -2996,10 +3001,10 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h1 class="text-2xl font-extrabold text-slate-900">${t('availableExams')}</h1>
-              <p class="text-sm text-slate-500 mt-0.5">Showing published exams authorized for your batch (<strong>${studentBatch}</strong>).</p>
+              <p class="text-sm text-slate-500 mt-0.5">Showing published exams authorized for your Exam Year (<strong>${studentBatch}</strong>).</p>
             </div>
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-extrabold self-start">
-              <i data-lucide="shield-check" class="w-4 h-4"></i> Batch: ${studentBatch}
+              <i data-lucide="shield-check" class="w-4 h-4"></i> Exam Year: ${studentBatch}
             </span>
           </div>
 
@@ -3498,8 +3503,8 @@
                 <div class="font-semibold text-slate-800 mt-0.5">${u.email}</div>
               </div>
               <div>
-                <div class="text-xs font-bold uppercase text-slate-400">Enrolled Batch</div>
-                <div class="font-semibold text-slate-800 mt-0.5">${u.batch || 'General'}</div>
+                <div class="text-xs font-bold uppercase text-slate-400">Exam Year</div>
+                <div class="font-semibold text-slate-800 mt-0.5">${examYearUserLabel(u) || 'Not assigned'}</div>
               </div>
               <div>
                 <div class="text-xs font-bold uppercase text-slate-400">Contact Number</div>
@@ -3553,6 +3558,9 @@
       let pageHtml = '';
       if (state.currentUser.role === 'admin') {
         switch (state.activeRoute) {
+          case 'exam-years':
+            pageHtml = renderExamYearsPage();
+            break;
           case 'students':
             pageHtml = renderStudentManagement();
             break;
@@ -3644,6 +3652,7 @@
   var sb = window.supabase.createClient(SB_URL, SB_KEY, {
     auth: { persistSession: true, autoRefreshToken: true }
   });
+  window.__classproSb = sb; // used by the Exam Year module (RLS still protects every call)
 
   function studentEmail(id) {
     return String(id).trim().toLowerCase() + '@students.classpro.app';
@@ -3681,7 +3690,7 @@
   }
 
   function mapStudent(r) {
-    return { id: r.id, name: r.name, email: r.email || '', phone: r.phone || '', batch: r.batch, status: r.status, role: 'student' };
+    return { id: r.id, name: r.name, email: r.email || '', phone: r.phone || '', batch: r.batch, examYearId: r.exam_year_id || null, status: r.status, role: 'student' };
   }
   function mapResult(r) {
     return {
@@ -3738,14 +3747,18 @@
       fetchAll('questions', ['paper_id', 'position', 'id']),
       fetchAll('question_answers', ['question_id']),
       fetchAll('results', ['submitted_at', 'id']),
-      loadSettings()
+      loadSettings(),
+      fetchAll('exam_years', ['year']).then(function (rows) { return { rows: rows }; }, function () { return { rows: [], missing: true }; })
     ]);
     state.data = {
+      examYears: r[6].rows,
+      examYearsMissing: !!r[6].missing,
       settings: r[5],
       users: r[0].map(mapStudent),
       papers: mapPapers(r[1], r[2], r[3]),
       results: r[4].map(mapResult)
     };
+    if (window.cpRebuildBatches) window.cpRebuildBatches();
     takeSnapshot();
   }
 
@@ -3756,7 +3769,9 @@
       fetchAll('results', ['submitted_at', 'id']),
       loadSettings()
     ]);
-    state.data = { settings: r[3], users: [me], papers: mapPapers(r[0], r[1], []), results: r[2].map(mapResult) };
+    var yrs = [];
+    try { var yr = await sb.from('exam_years').select('*'); if (!yr.error) yrs = yr.data || []; } catch (e) { /* ignore */ }
+    state.data = { settings: r[3], users: [me], papers: mapPapers(r[0], r[1], []), results: r[2].map(mapResult), examYears: yrs };
   }
 
   /* ---------------------------------------------------------------
@@ -3861,7 +3876,7 @@
     });
   }
   function studentKey(u) {
-    return JSON.stringify([u.name, u.email || '', u.phone || '', u.batch, u.status]);
+    return JSON.stringify([u.name, u.email || '', u.phone || '', u.batch, u.examYearId || null, u.status]);
   }
   function buildSnapshot(d) {
     var s = { papers: new Map(), students: new Map(), settings: JSON.stringify(d.settings) };
@@ -3917,9 +3932,9 @@
     if (pDel.length) await must(sb.from('papers').delete().in('id', pDel));
     for (var i = 0; i < stUp.length; i++) {
       var u = stUp[i];
-      await must(sb.from('students').update({
-        name: u.name, email: u.email || null, phone: u.phone || null, batch: u.batch, status: u.status
-      }).eq('id', u.id));
+      var upd = { name: u.name, email: u.email || null, phone: u.phone || null, batch: u.batch, status: u.status };
+      if (!state.data.examYearsMissing) upd.exam_year_id = u.examYearId || null;
+      await must(sb.from('students').update(upd).eq('id', u.id));
     }
     for (var j = 0; j < stDel.length; j++) {
       await must(sb.rpc('admin_delete_student', { p_student: stDel[j] }));
@@ -3971,9 +3986,7 @@
 
   window.openStudentModal = function (studentId) {
     var existing = studentId ? state.data.users.find(function (u) { return u.id === studentId; }) : null;
-    var batchOpts = AVAILABLE_BATCHES.map(function (b) {
-      return '<option value="' + b + '"' + (existing && normalizeBatchCode(existing.batch) === b ? ' selected' : '') + '>' + b + '</option>';
-    }).join('');
+    var yearOpts = window.examYearOptionsHtml(existing);
     openCustomModal(
       '<div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto">' +
         '<div class="flex items-center justify-between pb-4 border-b border-slate-100">' +
@@ -3996,8 +4009,9 @@
               '<input type="text" id="stu-phone" value="' + escAttr(existing ? existing.phone || '' : '') + '" placeholder="+94 77 123 4567" class="' + inputCls + '" /></div>' +
           '</div>' +
           '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
-            '<div><label class="' + labelCls + '">Grade / Batch</label>' +
-              '<select id="stu-batch" class="' + inputCls + ' bg-white">' + batchOpts + '</select></div>' +
+            '<div><label class="' + labelCls + '">Exam Year *</label>' +
+              '<select id="stu-examyear" required class="' + inputCls + ' bg-white">' + yearOpts + '</select>' +
+              '<p class="text-[11px] text-slate-500 mt-1">The year this student will sit the examination (not the joining year).</p></div>' +
             '<div><label class="' + labelCls + '">Account Status</label>' +
               '<select id="stu-status" class="' + inputCls + ' bg-white">' +
                 '<option value="Active"' + (!existing || existing.status === 'Active' ? ' selected' : '') + '>Active</option>' +
@@ -4046,8 +4060,16 @@
     var name = document.getElementById('stu-name').value.trim();
     var email = document.getElementById('stu-email').value.trim();
     var phone = document.getElementById('stu-phone').value.trim();
-    var batch = document.getElementById('stu-batch').value;
+    var examYearId = document.getElementById('stu-examyear').value;
+    var yr = (state.data.examYears || []).find(function (y) { return y.id === examYearId; });
+    if (!yr) { showToast('Please choose the Exam Year (the year the student will sit the exam).', 'error'); return; }
+    var batch = yr.year + ' A/L';
     var status = document.getElementById('stu-status').value;
+    var normPhone = phone.replace(/\s+/g, '');
+    var dup = normPhone && state.data.users.find(function (x) {
+      return x.id !== existingId && String(x.name || '').trim().toLowerCase() === name.toLowerCase() && String(x.phone || '').replace(/\s+/g, '') === normPhone;
+    });
+    if (dup) { showToast('A student with the same name and phone already exists (' + dup.id + '). No duplicate was created.', 'error'); return; }
     var pw = document.getElementById('stu-password').value;
     var btn = document.getElementById('stu-save-btn');
 
@@ -4062,7 +4084,7 @@
         if (r.error) { showToast('Password not changed: ' + r.error.message, 'error'); btn.disabled = false; return; }
         resetOk = true;
       }
-      Object.assign(u, { name: name, email: email, phone: phone, batch: batch, status: status });
+      Object.assign(u, { name: name, email: email, phone: phone, batch: batch, examYearId: examYearId, status: status });
       saveData();
       closeCustomModal();
       render();
@@ -4086,7 +4108,11 @@
       btn.textContent = 'Save Student';
       return;
     }
-    var stu = { id: sid, name: name, email: email, phone: phone, batch: batch, status: status, role: 'student' };
+    if (!state.data.examYearsMissing) {
+      var link = await sb.from('students').update({ exam_year_id: examYearId }).eq('id', sid);
+      if (link.error) showToast('Student created, but the Exam Year link failed: ' + link.error.message, 'error');
+    }
+    var stu = { id: sid, name: name, email: email, phone: phone, batch: batch, examYearId: examYearId, status: status, role: 'student' };
     state.data.users.push(stu);
     snap.students.set(sid, studentKey(stu));
     closeCustomModal();
@@ -4175,6 +4201,332 @@
     await loadPublic();
     if (!state.currentUser) render();
   });
+})();
+
+</script>
+<script>
+/* =====================================================================
+   CLASSPRO EXAM YEAR MODULE
+   Exam Year = the year the student will SIT the examination.
+   It is chosen by the admin and never taken from today's date.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var FILTER_KEY = 'classpro_exam_year_filter';
+  try { state.examYearFilter = localStorage.getItem(FILTER_KEY) || 'All'; } catch (e) { state.examYearFilter = 'All'; }
+
+  function real() { return state.__real || state.data; }
+  function yearsOf(d) { return ((d || real() || {}).examYears || []).slice().sort(function (a, b) { return a.year - b.year; }); }
+  function yearById(id) { return yearsOf().find(function (y) { return y.id === id; }); }
+  function code(y) { return y.year + ' A/L'; }
+  function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function students(d) { return (d || real()).users.filter(function (u) { return u.role === 'student'; }); }
+  function sbc() { return window.__classproSb; }
+
+  window.cpRebuildBatches = function () {
+    var codes = yearsOf().filter(function (y) { return y.is_active; }).map(code);
+    AVAILABLE_BATCHES.splice(0, AVAILABLE_BATCHES.length);
+    codes.forEach(function (c) { AVAILABLE_BATCHES.push(c); });
+  };
+  window.examYearCode = function (id) { var y = yearById(id); return y ? code(y) : ''; };
+
+  /* ---------- small display helpers used across the site ---------- */
+  window.examYearTag = function (s) {
+    var y = yearById(s.examYearId);
+    if (!y) {
+      var m = /(\d{4})/.exec(s.batch || '');
+      return '<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-bold">' + (m ? 'Exam ' + m[1] + ' (not linked)' : 'Not assigned') + '</span>';
+    }
+    return '<span class="px-2.5 py-1 rounded-lg ' + (y.is_active ? 'bg-red-50 text-red-700' : 'bg-slate-100 text-slate-500') + ' text-xs font-bold">Exam ' + y.year + '</span>';
+  };
+  window.examYearUserLabel = function (u) {
+    if (!u || u.role === 'admin') return '';
+    var y = yearById(u.examYearId);
+    if (y) return 'Exam Year ' + y.year;
+    var m = /(\d{4})/.exec(u.batch || '');
+    return m ? 'Exam Year ' + m[1] : '';
+  };
+  window.examYearText = function (studentId) {
+    var u = real().users.find(function (x) { return x.id === studentId; });
+    var l = u ? window.examYearUserLabel(u) : '';
+    return l ? l.replace('Exam Year ', 'Exam ') : 'Exam year n/a';
+  };
+  window.examYearOptionsHtml = function (existing) {
+    var preset = existing ? existing.examYearId : (yearById(state.examYearFilter) ? state.examYearFilter : '');
+    var list = yearsOf().filter(function (y) { return y.is_active || (existing && existing.examYearId === y.id); });
+    var o = '<option value=""' + (preset ? '' : ' selected') + ' disabled>Select Exam Year\u2026</option>';
+    list.forEach(function (y) {
+      o += '<option value="' + y.id + '"' + (preset === y.id ? ' selected' : '') + '>' + y.year + (y.is_active ? '' : ' (inactive)') + (y.label && y.label !== code(y) ? ' \u2014 ' + esc(y.label) : '') + '</option>';
+    });
+    return o;
+  };
+
+  /* ---------- usage + statistics ---------- */
+  function yearStats(y, d) {
+    d = d || real();
+    var studs = students(d).filter(function (u) { return u.examYearId === y.id; });
+    var ids = new Set(studs.map(function (u) { return u.id; }));
+    var papers = d.papers.filter(function (p) { return getPaperTargetBatches(p).indexOf(code(y)) !== -1; });
+    var published = papers.filter(function (p) { return p.status === 'Published'; });
+    var res = d.results.filter(function (r) { return ids.has(r.studentId); });
+    var passed = res.filter(function (r) { return r.passed; }).length;
+    var sat = new Set(res.map(function (r) { return r.studentId; })).size;
+    var active = studs.filter(function (u) { return u.status === 'Active'; });
+    return {
+      students: studs.length, active: active.length, papers: papers.length, published: published.length,
+      attempts: res.length, passRate: res.length ? Math.round(passed / res.length * 100) : 0,
+      avg: res.length ? Math.round(res.reduce(function (a, r) { return a + r.percentage; }, 0) / res.length) : 0,
+      sat: sat, participation: studs.length ? Math.round(sat / studs.length * 100) : 0
+    };
+  }
+
+  /* ---------- filter scope (applies one Exam Year to a whole page) ---------- */
+  function scoped() {
+    var d = state.data, f = state.examYearFilter;
+    var sorted = d.users.slice().sort(function (a, b) {
+      var ya = (yearById(a.examYearId) || {}).year || 9999, yb = (yearById(b.examYearId) || {}).year || 9999;
+      return ya - yb || String(a.id).localeCompare(String(b.id));
+    });
+    if (f === 'All') return Object.assign({}, d, { users: sorted });
+    var users, papers;
+    if (f === 'none') {
+      users = sorted.filter(function (u) { return u.role !== 'student' || !u.examYearId; });
+      papers = [];
+    } else {
+      var y = yearById(f);
+      if (!y) { state.examYearFilter = 'All'; return Object.assign({}, d, { users: sorted }); }
+      users = sorted.filter(function (u) { return u.role !== 'student' || u.examYearId === y.id; });
+      papers = d.papers.filter(function (p) { return getPaperTargetBatches(p).indexOf(code(y)) !== -1; });
+    }
+    var ids = new Set(users.map(function (u) { return u.id; }));
+    return Object.assign({}, d, { users: users, papers: papers, results: d.results.filter(function (r) { return ids.has(r.studentId); }) });
+  }
+  function withScope(fn) {
+    var realData = state.data;
+    state.__real = realData;
+    state.data = scoped();
+    try { return fn(); } finally { state.data = realData; state.__real = null; }
+  }
+
+  window.setExamYearFilter = function (id) {
+    state.examYearFilter = id;
+    try { localStorage.setItem(FILTER_KEY, id); } catch (e) { /* ignore */ }
+    render();
+  };
+  window.viewYearStudents = function (id) { state.studentSearch = ''; state.studentFilter = 'All'; state.examYearFilter = id; try { localStorage.setItem(FILTER_KEY, id); } catch (e) {} navigate('students'); };
+  window.viewYearResults = function (id) { state.resultPaperFilter = 'All'; state.examYearFilter = id; try { localStorage.setItem(FILTER_KEY, id); } catch (e) {} navigate('results'); };
+
+  /* ---------- Exam Year selector bar ---------- */
+  function yearBar() {
+    var d = state.data, ys = yearsOf(d), studs = students(d);
+    var f = state.examYearFilter;
+    var unassigned = studs.filter(function (u) { return !u.examYearId; }).length;
+    function pill(id, label, count, inactive) {
+      var on = f === id;
+      return '<button onclick="setExamYearFilter(\'' + id + '\')" class="shrink-0 px-3.5 py-2 rounded-xl border text-sm font-bold flex items-center gap-2 transition ' +
+        (on ? 'bg-red-600 border-red-600 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:border-red-300 hover:bg-red-50') + (inactive && !on ? ' opacity-60' : '') + '">' +
+        '<span>' + label + '</span><span class="px-1.5 py-0.5 rounded-md text-[11px] ' + (on ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600') + '">' + count + '</span></button>';
+    }
+    var warn = d.examYearsMissing ? '<div class="p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-sm font-semibold">Exam Year database setup is not done yet. Open Supabase \u2192 SQL Editor and run the file <span class="font-mono">exam-year-setup.sql</span>, then refresh this page.</div>' : '';
+    return warn +
+      '<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">' +
+        '<div class="flex items-center justify-between gap-3 mb-3">' +
+          '<div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500"><i data-lucide="calendar-range" class="w-4 h-4 text-red-600"></i> Exam Year</div>' +
+          '<button onclick="navigate(\'exam-years\')" class="text-xs font-bold text-red-600 hover:underline">Manage Exam Years \u2192</button>' +
+        '</div>' +
+        '<div class="flex gap-2 overflow-x-auto pb-1">' +
+          pill('All', 'All Years', studs.length, false) +
+          ys.map(function (y) { return pill(y.id, String(y.year), studs.filter(function (u) { return u.examYearId === y.id; }).length, !y.is_active); }).join('') +
+          (unassigned ? pill('none', 'Unassigned', unassigned, false) : '') +
+        '</div>' +
+      '</div>';
+  }
+  function page(inner) { return '<div class="space-y-6">' + yearBar() + inner + '</div>'; }
+
+  /* ---------- Dashboard: statistics per Exam Year ---------- */
+  function overview() {
+    var ys = yearsOf();
+    if (!ys.length) return '';
+    var cards = ys.map(function (y) {
+      var st = yearStats(y), on = state.examYearFilter === y.id;
+      function row(l, v) { return '<div class="flex justify-between text-xs"><span class="text-slate-500">' + l + '</span><span class="font-bold text-slate-800">' + v + '</span></div>'; }
+      return '<div class="bg-white rounded-2xl border ' + (on ? 'border-red-500 ring-2 ring-red-100' : 'border-slate-200/80') + ' shadow-sm p-5 ' + (y.is_active ? '' : 'opacity-70') + '">' +
+        '<div class="flex items-center justify-between"><div class="text-2xl font-extrabold text-slate-900">' + y.year + '</div>' +
+        '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (y.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500') + '">' + (y.is_active ? 'Active' : 'Inactive') + '</span></div>' +
+        '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Exam Year</div>' +
+        '<div class="space-y-1.5">' +
+          row('Students', st.students + ' <span class="text-emerald-600 font-semibold">(' + st.active + ' active)</span>') +
+          row('Published exams', st.published) + row('Attempts', st.attempts) +
+          row('Pass rate', st.passRate + '%') + row('Average score', st.avg + '%') + '</div>' +
+        '<div class="mt-4 flex gap-2">' +
+          '<button onclick="viewYearStudents(\'' + y.id + '\')" class="flex-1 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">Students</button>' +
+          '<button onclick="viewYearResults(\'' + y.id + '\')" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold">Results</button>' +
+        '</div></div>';
+    }).join('');
+    return '<div><h2 class="text-base font-extrabold text-slate-900 mb-3">Exam Year Overview</h2>' +
+      '<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">' + cards + '</div></div>';
+  }
+
+  /* ---------- Analytics extras: comparison + participation ---------- */
+  function analyticsExtras() {
+    var ys = yearsOf();
+    var d = real();
+    var cmp = '';
+    if (ys.length) {
+      cmp = '<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden"><div class="px-6 py-4 border-b border-slate-100"><h3 class="font-bold text-slate-900">Exam Year Comparison</h3><p class="text-xs text-slate-500 mt-0.5">Every Exam Year side by side (not affected by the year selected above).</p></div>' +
+        '<div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100">' +
+        '<th class="py-3 px-6">Exam Year</th><th class="py-3 px-4">Students (active)</th><th class="py-3 px-4">Published Exams</th><th class="py-3 px-4">Attempts</th><th class="py-3 px-4">Pass Rate</th><th class="py-3 px-4">Avg Score</th><th class="py-3 px-6 text-right">Sat \u2265 1 Exam</th></tr></thead><tbody class="divide-y divide-slate-100 text-sm">' +
+        ys.map(function (y) {
+          var s = yearStats(y, d);
+          return '<tr><td class="py-3.5 px-6 font-bold text-slate-900">' + y.year + (y.is_active ? '' : ' <span class="text-xs font-semibold text-slate-400">(inactive)</span>') + '</td>' +
+            '<td class="py-3.5 px-4 text-slate-600">' + s.students + ' (' + s.active + ')</td><td class="py-3.5 px-4 text-slate-600">' + s.published + '</td><td class="py-3.5 px-4 text-slate-600">' + s.attempts + '</td>' +
+            '<td class="py-3.5 px-4 font-bold text-emerald-600">' + s.passRate + '%</td><td class="py-3.5 px-4 font-bold text-red-600">' + s.avg + '%</td>' +
+            '<td class="py-3.5 px-6 text-right text-slate-600">' + s.sat + ' / ' + s.students + ' (' + s.participation + '%)</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }
+    var part = '';
+    var y = yearById(state.examYearFilter);
+    if (y) {
+      var studs = students(d).filter(function (u) { return u.examYearId === y.id; });
+      var papers = d.papers.filter(function (p) { return p.status === 'Published' && getPaperTargetBatches(p).indexOf(code(y)) !== -1; });
+      part = '<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden"><div class="px-6 py-4 border-b border-slate-100"><h3 class="font-bold text-slate-900">Exam Participation \u2014 ' + y.year + '</h3><p class="text-xs text-slate-500 mt-0.5">How many of the ' + papers.length + ' published exam(s) each student has sat.</p></div>' +
+        '<div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100"><th class="py-3 px-6">Student</th><th class="py-3 px-4">Status</th><th class="py-3 px-4">Exams Sat</th><th class="py-3 px-6 text-right">Participation</th></tr></thead><tbody class="divide-y divide-slate-100 text-sm">' +
+        (studs.length ? studs.map(function (u) {
+          var sat = new Set(d.results.filter(function (r) { return r.studentId === u.id && papers.some(function (p) { return p.id === r.paperId; }); }).map(function (r) { return r.paperId; })).size;
+          var pct = papers.length ? Math.round(sat / papers.length * 100) : 0;
+          return '<tr><td class="py-3 px-6"><div class="font-semibold text-slate-900">' + esc(u.name) + '</div><div class="text-xs text-slate-400 font-mono">' + esc(u.id) + '</div></td><td class="py-3 px-4 text-slate-600">' + esc(u.status) + '</td><td class="py-3 px-4 text-slate-600">' + sat + ' / ' + papers.length + '</td>' +
+            '<td class="py-3 px-6 text-right"><span class="font-bold ' + (pct === 0 ? 'text-rose-600' : 'text-slate-800') + '">' + pct + '%</span></td></tr>';
+        }).join('') : '<tr><td colspan="4" class="py-8 text-center text-slate-400">No students in this Exam Year yet.</td></tr>') +
+        '</tbody></table></div></div>';
+    }
+    return cmp + part;
+  }
+
+  /* ---------- Wrap the existing admin pages ---------- */
+  var o = {
+    dash: window.renderAdminDashboard, stu: window.renderStudentManagement, pap: window.renderPapersPage,
+    res: window.renderAdminResultsPage, ana: window.renderAdminAnalyticsPage
+  };
+  window.renderAdminDashboard = function () { var h = withScope(o.dash); return page(overview() + h); };
+  window.renderStudentManagement = function () { var h = withScope(o.stu); return page(h); };
+  window.renderPapersPage = function () { var h = withScope(o.pap); return page(h); };
+  window.renderAdminResultsPage = function () {
+    if (state.viewingResultId) return withScope(o.res);
+    var h = withScope(o.res); return page(h);
+  };
+  window.renderAdminAnalyticsPage = function () { var h = withScope(o.ana); return page(h + analyticsExtras()); };
+
+  /* ---------- Exam Years management page ---------- */
+  function usage(y) {
+    var d = real();
+    return {
+      students: students(d).filter(function (u) { return u.examYearId === y.id; }).length,
+      papers: d.papers.filter(function (p) { return getPaperTargetBatches(p).indexOf(code(y)) !== -1; }).length
+    };
+  }
+  window.renderExamYearsPage = function () {
+    var ys = yearsOf();
+    var rows = ys.map(function (y) {
+      var u = usage(y), st = yearStats(y);
+      return '<tr class="hover:bg-slate-50/70 transition">' +
+        '<td class="py-4 px-6"><div class="font-extrabold text-slate-900 text-lg">' + y.year + '</div><div class="text-xs text-slate-400">' + esc(y.label || '') + '</div></td>' +
+        '<td class="py-4 px-4"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ' + (y.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500') + '"><span class="w-1.5 h-1.5 rounded-full ' + (y.is_active ? 'bg-emerald-500' : 'bg-slate-400') + '"></span>' + (y.is_active ? 'Active' : 'Inactive') + '</span></td>' +
+        '<td class="py-4 px-4 text-sm text-slate-700"><strong>' + u.students + '</strong> <span class="text-xs text-slate-400">(' + st.active + ' active)</span></td>' +
+        '<td class="py-4 px-4 text-sm text-slate-700">' + u.papers + '</td><td class="py-4 px-4 text-sm text-slate-700">' + st.attempts + '</td>' +
+        '<td class="py-4 px-6 text-right"><div class="inline-flex flex-wrap justify-end gap-1.5">' +
+          '<button onclick="viewYearStudents(\'' + y.id + '\')" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">Students</button>' +
+          '<button onclick="openExamYearModal(\'' + y.id + '\')" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold">Edit</button>' +
+          '<button onclick="toggleExamYear(\'' + y.id + '\')" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold">' + (y.is_active ? 'Deactivate' : 'Activate') + '</button>' +
+          '<button onclick="deleteExamYear(\'' + y.id + '\')" class="px-3 py-1.5 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-bold">Delete</button>' +
+        '</div></td></tr>';
+    }).join('');
+    return '<div class="space-y-6">' +
+      (state.data.examYearsMissing ? '<div class="p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-sm font-semibold">Exam Year database setup is not done yet. Run <span class="font-mono">exam-year-setup.sql</span> in Supabase \u2192 SQL Editor, then refresh.</div>' : '') +
+      '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div><h1 class="text-2xl font-extrabold text-slate-900">Exam Years</h1>' +
+      '<p class="text-sm text-slate-500 mt-0.5">Add any year, now or in the future. A student\u2019s Exam Year is the year they will sit the examination.</p></div>' +
+      '<button onclick="openExamYearModal()" class="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl shadow-sm flex items-center gap-2 transition self-start"><i data-lucide="plus" class="w-4 h-4"></i> Add Exam Year</button></div>' +
+      '<div class="p-4 rounded-2xl bg-blue-50 border border-blue-100 text-blue-900 text-sm">Example: a student who joins in 2026 for the 2028 exam belongs to <strong>Exam Year 2028</strong>. Deactivating a year hides it from new choices but keeps its students and results.</div>' +
+      '<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/70">' +
+      '<th class="py-3.5 px-6">Exam Year</th><th class="py-3.5 px-4">Status</th><th class="py-3.5 px-4">Students</th><th class="py-3.5 px-4">Exams</th><th class="py-3.5 px-4">Attempts</th><th class="py-3.5 px-6 text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-100">' +
+      (rows || '<tr><td colspan="6" class="py-10 text-center text-slate-400">No Exam Years yet. Press \u201cAdd Exam Year\u201d.</td></tr>') +
+      '</tbody></table></div></div></div>';
+  };
+
+  window.openExamYearModal = function (id) {
+    var ex = id ? yearById(id) : null;
+    var locked = ex && (function () { var u = usage(ex); return u.students > 0 || u.papers > 0; })();
+    var cls = 'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-red-500';
+    var lab = 'block text-xs font-bold uppercase text-slate-600 mb-1';
+    openCustomModal(
+      '<div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">' +
+        '<div class="flex items-center justify-between pb-4 border-b border-slate-100"><h3 class="text-lg font-extrabold text-slate-900">' + (ex ? 'Edit Exam Year' : 'Add Exam Year') + '</h3>' +
+        '<button onclick="closeCustomModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button></div>' +
+        '<form onsubmit="saveExamYear(event,\'' + (ex ? ex.id : '') + '\')" class="space-y-4 mt-4">' +
+          '<div><label class="' + lab + '">Exam Year (the year of the examination)</label>' +
+          '<input type="number" id="ey-year" min="2000" max="2100" required value="' + (ex ? ex.year : '') + '" placeholder="e.g. 2028" ' + (locked ? 'disabled' : '') + ' class="' + cls + '" />' +
+          (locked ? '<p class="text-[11px] text-slate-500 mt-1">The year number is locked because students or exams already use it. You can still change the label and status.</p>' : '') + '</div>' +
+          '<div><label class="' + lab + '">Label (optional)</label><input type="text" id="ey-label" value="' + esc(ex ? ex.label || '' : '') + '" placeholder="e.g. 2028 A/L" class="' + cls + '" /></div>' +
+          '<label class="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" id="ey-active" ' + (!ex || ex.is_active ? 'checked' : '') + ' class="w-4 h-4 accent-red-600" /> Active (can be chosen for new students and exams)</label>' +
+          '<div class="pt-4 flex justify-end gap-2.5 border-t border-slate-100"><button type="button" onclick="closeCustomModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>' +
+          '<button type="submit" id="ey-save" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm">' + (ex ? 'Save Changes' : 'Add Exam Year') + '</button></div>' +
+        '</form></div>');
+    if (window.lucide) lucide.createIcons();
+  };
+
+  function setYearRow(row) {
+    var list = state.data.examYears || (state.data.examYears = []);
+    var i = list.findIndex(function (y) { return y.id === row.id; });
+    if (i >= 0) list[i] = row; else list.push(row);
+    window.cpRebuildBatches();
+  }
+  window.saveExamYear = async function (e, id) {
+    e.preventDefault();
+    var ex = id ? yearById(id) : null;
+    var yearEl = document.getElementById('ey-year');
+    var year = ex && yearEl.disabled ? ex.year : parseInt(yearEl.value, 10);
+    var active = document.getElementById('ey-active').checked;
+    var label = document.getElementById('ey-label').value.trim() || (year + ' A/L');
+    if (!year || year < 2000 || year > 2100) { showToast('Enter a valid year between 2000 and 2100.', 'error'); return; }
+    if (yearsOf().some(function (y) { return y.year === year && (!ex || y.id !== ex.id); })) { showToast('Exam Year ' + year + ' already exists.', 'error'); return; }
+    var btn = document.getElementById('ey-save'); btn.disabled = true;
+    var sb = sbc();
+    var res = ex
+      ? await sb.from('exam_years').update({ year: year, label: label, is_active: active }).eq('id', ex.id).select().single()
+      : await sb.from('exam_years').insert({ year: year, label: label, is_active: active }).select().single();
+    if (res.error) {
+      btn.disabled = false;
+      showToast(res.error.code === '23505' ? 'Exam Year ' + year + ' already exists.' : 'Could not save: ' + res.error.message, 'error');
+      return;
+    }
+    setYearRow(res.data);
+    closeCustomModal(); render();
+    showToast(ex ? 'Exam Year ' + year + ' updated.' : 'Exam Year ' + year + ' added.');
+  };
+  window.toggleExamYear = async function (id) {
+    var y = yearById(id); if (!y) return;
+    var res = await sbc().from('exam_years').update({ is_active: !y.is_active }).eq('id', id).select().single();
+    if (res.error) { showToast('Could not change status: ' + res.error.message, 'error'); return; }
+    setYearRow(res.data); render();
+    showToast('Exam Year ' + y.year + (res.data.is_active ? ' activated.' : ' deactivated.'), 'info');
+  };
+  window.deleteExamYear = function (id) {
+    var y = yearById(id); if (!y) return;
+    var u = usage(y);
+    if (u.students > 0 || u.papers > 0) {
+      showToast('Exam Year ' + y.year + ' is used by ' + u.students + ' student(s) and ' + u.papers + ' exam(s). Deactivate it instead of deleting.', 'error');
+      return;
+    }
+    showConfirmDialog({
+      title: 'Delete Exam Year ' + y.year + '?', message: 'Nothing uses this year, so it is safe to remove.', confirmText: 'Delete', danger: true,
+      onConfirm: async function () {
+        var res = await sbc().from('exam_years').delete().eq('id', id);
+        if (res.error) { showToast('Could not delete: ' + res.error.message, 'error'); return; }
+        state.data.examYears = state.data.examYears.filter(function (x) { return x.id !== id; });
+        if (state.examYearFilter === id) state.examYearFilter = 'All';
+        window.cpRebuildBatches(); render(); showToast('Exam Year deleted.', 'info');
+      }
+    });
+  };
 })();
 
 </script>

@@ -85,13 +85,15 @@
 
   /* ---------- Native integration with the existing app ---------- */
   function refreshAdminRoute() {
-    if (typeof state !== 'undefined' && state.activeRoute === 'pdf-exams') {
+    var appState = window.__classproGetState ? window.__classproGetState() : null;
+    if (appState && appState.activeRoute === 'pdf-exams') {
       window.dispatchEvent(new Event('pdfx-admin-refresh'));
     }
   }
 
   window.renderPdfExamAdminPage = function () {
-    if (typeof state === 'undefined' || !state.currentUser || state.currentUser.role !== 'admin') {
+    var appState = window.__classproGetState ? window.__classproGetState() : null;
+    if (!appState || !appState.currentUser || appState.currentUser.role !== 'admin') {
       return '<div class="p-6 rounded-2xl bg-white border text-rose-700">Admin access required.</div>';
     }
     if (!S.loaded && !S.loading) load();

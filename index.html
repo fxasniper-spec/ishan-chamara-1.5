@@ -1477,6 +1477,9 @@
     /* ==========================================================================
        7. APPSHELL LAYOUT (AppShell.tsx equivalent)
        ========================================================================== */
+    // Public read-only bridge for separately loaded modules (state itself stays private).
+    window.__classproGetState = function () { return state; };
+
     function getNavItems() {
       if (state.currentUser.role === 'admin') {
         return [

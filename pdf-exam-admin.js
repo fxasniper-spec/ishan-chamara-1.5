@@ -94,7 +94,27 @@
     return items;
   };
   var origNavigate = window.navigate;
-  window.navigate = function (r) { S.view = 'list'; return origNavigate(r); };
+  window.navigate = function (r) {
+    // The original app's navigate() calls its lexical render() directly.
+    // Intercept this route here so the Admin MCQ page is rendered immediately.
+    if (state.currentUser && state.currentUser.role === 'admin' && r === 'pdf-exams') {
+      state.activeRoute = 'pdf-exams';
+      state.activeExam = null;
+      state.editingPaperId = null;
+      state.viewingResultId = null;
+      state.mobileSidebarOpen = false;
+      S.view = 'list';
+      if (!S.loaded && !S.loading) load();
+      var root = $('app');
+      if (root) {
+        root.innerHTML = renderAppShell(page());
+        icons();
+      }
+      return;
+    }
+    S.view = 'list';
+    return origNavigate.apply(this, arguments);
+  };
   var origRender = window.render;
   window.render = function () {
     var u = state.currentUser;

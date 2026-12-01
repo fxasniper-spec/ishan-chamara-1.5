@@ -1484,6 +1484,7 @@
           { id: 'exam-years', label: 'Exam Years', icon: 'calendar-range' },
           { id: 'students', label: t('students'), icon: 'users' },
           { id: 'papers', label: t('papers'), icon: 'file-text' },
+          { id: 'pdf-exams', label: 'PDF MCQ Exams', icon: 'clipboard-check' },
           { id: 'results', label: t('results'), icon: 'award' },
           { id: 'analytics', label: t('analytics'), icon: 'bar-chart-2' },
           { id: 'settings', label: t('settings'), icon: 'settings' }
@@ -3567,6 +3568,11 @@
           case 'papers':
             pageHtml = renderPapersPage();
             break;
+          case 'pdf-exams':
+            pageHtml = window.renderPdfExamAdminPage
+              ? window.renderPdfExamAdminPage()
+              : '<div class="p-6 rounded-2xl bg-white border text-rose-700">PDF MCQ module did not load. Check pdf-exam-admin.js.</div>';
+            break;
           case 'results':
             pageHtml = renderAdminResultsPage();
             break;
@@ -3605,6 +3611,9 @@
       root.innerHTML = renderAppShell(pageHtml);
       lucide.createIcons();
     }
+
+    // Allow separately loaded modules to request a redraw using this app's real renderer.
+    window.addEventListener('pdfx-admin-refresh', function () { render(); });
 
     // Boot Application
     window.addEventListener('DOMContentLoaded', () => {

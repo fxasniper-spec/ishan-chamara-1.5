@@ -80,51 +80,22 @@
     S.loading = false; S.loaded = true;
     if (r[0].error) { S.error = r[0].error.message; S.setup = /does not exist|schema cache|relation/i.test(S.error); }
     else { S.error = ''; S.setup = false; S.exams = r[0].data || []; S.ov = {}; (r[1].data || []).forEach(function (o) { S.ov[o.exam_id] = o; }); }
-    render();
+    refreshAdminRoute();
   }
 
-  /* ---------- hook into the existing app ---------- */
-  var origNav = window.getNavItems;
-  window.getNavItems = function () {
-    var items = origNav();
-    if (state.currentUser && state.currentUser.role === 'admin') {
-      var i = items.findIndex(function (x) { return x.id === 'papers'; });
-      items.splice(i + 1, 0, { id: 'pdf-exams', label: L('nav'), icon: 'clipboard-check' });
+  /* ---------- Native integration with the existing app ---------- */
+  function refreshAdminRoute() {
+    if (typeof state !== 'undefined' && state.activeRoute === 'pdf-exams') {
+      window.dispatchEvent(new Event('pdfx-admin-refresh'));
     }
-    return items;
-  };
-  var origNavigate = window.navigate;
-  window.navigate = function (r) {
-    // The original app's navigate() calls its lexical render() directly.
-    // Intercept this route here so the Admin MCQ page is rendered immediately.
-    if (state.currentUser && state.currentUser.role === 'admin' && r === 'pdf-exams') {
-      state.activeRoute = 'pdf-exams';
-      state.activeExam = null;
-      state.editingPaperId = null;
-      state.viewingResultId = null;
-      state.mobileSidebarOpen = false;
-      S.view = 'list';
-      if (!S.loaded && !S.loading) load();
-      var root = $('app');
-      if (root) {
-        root.innerHTML = renderAppShell(page());
-        icons();
-      }
-      return;
+  }
+
+  window.renderPdfExamAdminPage = function () {
+    if (typeof state === 'undefined' || !state.currentUser || state.currentUser.role !== 'admin') {
+      return '<div class="p-6 rounded-2xl bg-white border text-rose-700">Admin access required.</div>';
     }
-    S.view = 'list';
-    return origNavigate.apply(this, arguments);
-  };
-  var origRender = window.render;
-  window.render = function () {
-    var u = state.currentUser;
-    if (u && u.role === 'admin' && !state.activeExam && state.activeRoute === 'pdf-exams') {
-      if (!S.loaded && !S.loading) load();
-      $('app').innerHTML = renderAppShell(page());
-      icons();
-      return;
-    }
-    return origRender.apply(this, arguments);
+    if (!S.loaded && !S.loading) load();
+    return page();
   };
 
   /* ---------- pages ---------- */
@@ -252,7 +223,7 @@
     if (r.error) { showToast(r.error.message, 'error'); return; }
     S.id = id; S.draft = {}; S.saved = {};
     (r.data || []).forEach(function (k) { S.draft[k.q_no] = k.correct; S.saved[k.q_no] = true; });
-    S.view = 'key'; render(); window.scrollTo(0, 0);
+    S.view = 'key'; refreshAdminRoute(); window.scrollTo(0, 0);
   }
   function optCls(sel) { return 'h-11 w-11 rounded-xl border-2 font-extrabold text-sm ' + (sel ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300 text-slate-700 hover:border-blue-400'); }
   function rowHtml(e, q) {
@@ -285,7 +256,7 @@
     if (!ok) { showToast('Only letters ' + letters(e.option_count) + ' are allowed.', 'error'); return; }
     if (s.length !== e.question_count) { showToast('You typed ' + s.length + ' answers but the exam has ' + e.question_count + ' questions.', 'error'); return; }
     for (var q = 1; q <= s.length; q++) S.draft[q] = LET.indexOf(s[q - 1]) + 1;
-    render(); window.scrollTo(0, 0);
+    refreshAdminRoute(); window.scrollTo(0, 0);
   }
   async function saveKey() {
     var e = byId(S.id), b = $('px-savekey'); b.disabled = true;
@@ -341,7 +312,7 @@
   async function results(id) {
     var r = await sb().rpc('pdf_exam_stats', { p_exam: id });
     if (r.error) { showToast(r.error.message, 'error'); return; }
-    S.id = id; S.stats = r.data; S.view = 'results'; render(); window.scrollTo(0, 0);
+    S.id = id; S.stats = r.data; S.view = 'results'; refreshAdminRoute(); window.scrollTo(0, 0);
   }
   function tile(label, val) { return '<div class="' + CARD + ' p-4"><div class="text-[11px] font-bold uppercase text-slate-500">' + label + '</div><div class="text-2xl font-extrabold text-slate-900 mt-1">' + val + '</div></div>'; }
   function pageResults() {

@@ -40,13 +40,16 @@
     e_dates: ['The end time must be after the start time.', 'අවසන් වේලාව ආරම්භයට පසුව විය යුතුයි.'], e_num: ['Please check the numbers you entered.', 'ඇතුළත් කළ සංඛ්‍යා පරීක්ෂා කරන්න.'],
     ok_saved: ['Saved.', 'සුරකින ලදී.'], ok_pub: ['Exam published.', 'විභාගය පළ කරන ලදී.'], ok_unpub: ['Exam unpublished.', 'පළ කිරීම නවත්වන ලදී.'], ok_del: ['Exam deleted.', 'විභාගය මකන ලදී.'],
     del_t: ['Delete this exam?', 'මෙම විභාගය මකන්නද?'], del_m: ['The PDF, answer key and all student results will be deleted permanently.', 'PDF, පිළිතුරු සහ සියලු ප්‍රතිඵල ස්ථිරවම මැකේ.'],
-    csv_name: ['results', 'results']
+    csv_name: ['results', 'results'],
+    retry: ['Retry', 'නැවත උත්සාහ කරන්න']
   };
-  function L(k) { var v = D[k]; return v ? v[state.lang === 'si' ? 1 : 0] : k; }
+  function getState() {
+    return window.__classproGetState ? window.__classproGetState() : (typeof state !== 'undefined' ? state : null);
+  }
+  function L(k) { var v = D[k], st = getState(); return v ? v[st && st.lang === 'si' ? 1 : 0] : k; }
   function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function $(id) { return document.getElementById(id); }
   function sb() { return window.__classproSb; }
-  function icons() { if (window.lucide) lucide.createIcons(); }
   function fmtDT(iso) { return iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '\u2014'; }
   function mmss(s) { s = Math.max(0, s | 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function toLocalInput(iso) { if (!iso) return ''; var d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
@@ -73,37 +76,54 @@
   /* ---------- data ---------- */
   async function load(silent) {
     if (!silent) { S.loading = true; }
-    var r = await Promise.all([
-      sb().from('pdf_exams').select('*').order('created_at', { ascending: false }),
-      sb().from('pdf_exam_overview').select('*')
-    ]);
-    S.loading = false; S.loaded = true;
-    if (r[0].error) { S.error = r[0].error.message; S.setup = /does not exist|schema cache|relation/i.test(S.error); }
-    else { S.error = ''; S.setup = false; S.exams = r[0].data || []; S.ov = {}; (r[1].data || []).forEach(function (o) { S.ov[o.exam_id] = o; }); }
+    try {
+      var client = sb();
+      if (!client) throw new Error('Supabase client is not ready yet.');
+      var r = await Promise.all([
+        client.from('pdf_exams').select('*').order('created_at', { ascending: false }),
+        client.from('pdf_exam_overview').select('*')
+      ]);
+      if (r[0].error) {
+        S.error = r[0].error.message;
+        S.setup = /does not exist|schema cache|relation/i.test(S.error);
+      } else {
+        S.error = ''; S.setup = false;
+        S.exams = r[0].data || [];
+        S.ov = {};
+        (r[1].data || []).forEach(function (o) { S.ov[o.exam_id] = o; });
+      }
+    } catch (err) {
+      S.error = (err && err.message) || String(err);
+      S.setup = /does not exist|schema cache|relation/i.test(S.error);
+    } finally {
+      S.loading = false;
+      S.loaded = true;
+    }
     refreshAdminRoute();
   }
 
   /* ---------- Native integration with the existing app ---------- */
   function refreshAdminRoute() {
-    var appState = window.__classproGetState ? window.__classproGetState() : null;
+    var appState = getState();
     if (appState && appState.activeRoute === 'pdf-exams') {
       window.dispatchEvent(new Event('pdfx-admin-refresh'));
     }
   }
 
   window.renderPdfExamAdminPage = function () {
-    var appState = window.__classproGetState ? window.__classproGetState() : null;
+    var appState = getState();
     if (!appState || !appState.currentUser || appState.currentUser.role !== 'admin') {
+      S.loaded = false;
       return '<div class="p-6 rounded-2xl bg-white border text-rose-700">Admin access required.</div>';
     }
-    if (!S.loaded && !S.loading) load();
+    if ((!S.loaded || S.error) && !S.loading) load();
     return page();
   };
 
   /* ---------- pages ---------- */
   function page() {
-    if (S.setup) return '<div class="p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-sm font-semibold">' + L('setup') + '</div>';
-    if (S.error) return '<div class="p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-sm">' + esc(S.error) + '</div>';
+    if (S.setup) return '<div class="p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-sm font-semibold flex items-center justify-between gap-3"><span>' + L('setup') + '</span>' + btn(L('retry'), 'pdfx.reload()') + '</div>';
+    if (S.error) return '<div class="p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-sm flex items-center justify-between gap-3"><span>' + esc(S.error) + '</span>' + btn(L('retry'), 'pdfx.reload()') + '</div>';
     if (S.loading || !S.loaded) return '<div class="py-20 text-center text-slate-400 text-sm">Loading\u2026</div>';
     if (S.view === 'key') return pageKey();
     if (S.view === 'results') return pageResults();
@@ -131,7 +151,7 @@
     }).join('');
     return '<div class="space-y-5"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><h1 class="text-2xl font-extrabold text-slate-900">' + L('page') + '</h1>' +
       '<p class="text-sm text-slate-500 mt-0.5">' + L('sub') + '</p></div>' +
-      '<button onclick="pdfx.edit()" class="self-start px-4 py-2.5 rounded-xl text-sm font-bold ' + BLUE + ' shadow-sm">+ ' + L('create') + '</button></div>' +
+      '<button type="button" onclick="pdfx.edit()" class="self-start px-4 py-2.5 rounded-xl text-sm font-bold ' + BLUE + ' shadow-sm">+ ' + L('create') + '</button></div>' +
       (cards ? '<div class="grid gap-4 lg:grid-cols-2">' + cards + '</div>' : '<div class="' + CARD + ' py-12 text-center text-slate-400 text-sm">' + L('none') + '</div>') + '</div>';
   }
 
@@ -139,7 +159,8 @@
   function edit(id) {
     var e = id ? byId(id) : null, lk = e && locked(e.id), dis = lk ? ' disabled' : '';
     var v = function (k, d) { return e ? esc(e[k] == null ? '' : e[k]) : d; };
-    var years = (state.data && state.data.examYears) || [];
+    var appState = getState();
+    var years = (appState && appState.data && appState.data.examYears) || [];
     var yopts = '<option value="">' + L('f_year_all') + '</option>' + years.slice().sort(function (a, b) { return a.year - b.year; }).map(function (y) {
       return '<option value="' + y.id + '"' + (e && e.exam_year_id === y.id ? ' selected' : '') + '>' + esc(y.label || y.year) + '</option>'; }).join('');
     var oopts = [4, 5, 6].map(function (n) { return '<option value="' + n + '"' + ((e ? e.option_count : 4) === n ? ' selected' : '') + '>' + n + ' (A\u2013' + LET[n - 1] + ')</option>'; }).join('');
@@ -245,7 +266,7 @@
       '<div class="' + CARD + ' px-4 py-1">' + rows + '</div></div>' +
       '<div class="fixed bottom-0 inset-x-0 lg:left-64 z-30 bg-white/95 backdrop-blur border-t border-slate-200 p-3 flex items-center justify-between gap-3 no-print">' +
       '<span class="text-sm font-bold text-slate-700"><span id="kcount">' + countKey() + '</span>/' + e.question_count + ' ' + L('set_n') + '</span>' +
-      '<button id="px-savekey" onclick="pdfx.saveKey()" class="px-5 py-2.5 rounded-xl text-sm font-bold ' + BLUE + '">' + L('save_key') + '</button></div>';
+      '<button type="button" id="px-savekey" onclick="pdfx.saveKey()" class="px-5 py-2.5 rounded-xl text-sm font-bold ' + BLUE + '">' + L('save_key') + '</button></div>';
   }
   function pick(q, o) {
     var e = byId(S.id);
@@ -301,7 +322,7 @@
     var r = await sb().from('pdf_exams').update({ is_published: on, starts_at: st ? new Date(st).toISOString() : null, ends_at: en ? new Date(en).toISOString() : null, review_mode: $('px-rv').value }).eq('id', id);
     if (r.error) { showToast(r.error.message, 'error'); return; }
     closeCustomModal(); showToast(on ? L('ok_pub') : L('ok_unpub')); await load(true);
-    if (on && !e.is_published) pub(id);   // show the share link right after first publishing
+    if (on && !e.is_published) pub(id);
   }
   function copy(inputId) {
     var el = $(inputId); el.select();
@@ -350,6 +371,7 @@
   window.pdfx = {
     edit: edit, save: save, del: del, key: key, pick: pick, fill: fill, saveKey: saveKey, openPdf: openPdf,
     pub: pub, setPub: setPub, copy: copy, results: results, csv: csv,
+    reload: function () { S.error = ''; S.setup = false; load(); refreshAdminRoute(); },
     back: function () { S.view = 'list'; load(true); window.scrollTo(0, 0); }
   };
 })();

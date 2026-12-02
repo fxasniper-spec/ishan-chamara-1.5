@@ -51,12 +51,19 @@
   function $(id) { return document.getElementById(id); }
   function sb() { return window.__classproSb; }
   function fmtDT(iso) { return iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '\u2014'; }
+  function fmtDateOnly(iso) { if (!iso) return '\u2014'; var d = new Date(iso); return isNaN(d.getTime()) ? '\u2014' : d.toLocaleDateString([], { year: 'numeric', month: 'short', day: '2-digit' }); }
+  function fmtTimeOnly(iso) { if (!iso) return '\u2014'; var d = new Date(iso); return isNaN(d.getTime()) ? '\u2014' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+  function genHistoryId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return 'HIS-' + window.crypto.randomUUID();
+    var a = crypto.getRandomValues(new Uint8Array(8));
+    return 'HIS-' + Date.now().toString(36).toUpperCase() + '-' + Array.prototype.map.call(a, function (n) { return n.toString(16).padStart(2, '0'); }).join('').toUpperCase();
+  }
   function mmss(s) { s = Math.max(0, s | 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function toLocalInput(iso) { if (!iso) return ''; var d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
   function genCode() { var cs = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a = crypto.getRandomValues(new Uint8Array(6)); return Array.prototype.map.call(a, function (n) { return cs[n % cs.length]; }).join(''); }
   function letters(n) { return LET.slice(0, n).split('').join(''); }
 
-  var S = { exams: [], ov: {}, loaded: false, loading: false, error: '', setup: false, view: 'list', id: null, draft: {}, saved: {}, stats: null };
+  var S = { exams: [], ov: {}, history: [], historyMissing: false, historyError: '', loaded: false, loading: false, error: '', setup: false, view: 'list', id: null, draft: {}, saved: {}, stats: null, pubBusy: false };
   function byId(id) { return S.exams.find(function (e) { return e.id === id; }); }
   function ovOf(id) { return S.ov[id] || { keys_set: 0, submitted: 0, in_progress: 0 }; }
   function locked(id) { var o = ovOf(id); return (+o.submitted + +o.in_progress) > 0; }
@@ -81,7 +88,8 @@
       if (!client) throw new Error('Supabase client is not ready yet.');
       var r = await Promise.all([
         client.from('pdf_exams').select('*').order('created_at', { ascending: false }),
-        client.from('pdf_exam_overview').select('*')
+        client.from('pdf_exam_overview').select('*'),
+        client.from('published_exam_history').select('id,exam_id,exam_type,exam_name,published_at,status').eq('exam_type', 'PDF').order('published_at', { ascending: false }).then(function (x) { return x; }, function (err) { return { error: err }; })
       ]);
       if (r[0].error) {
         S.error = r[0].error.message;
@@ -91,6 +99,16 @@
         S.exams = r[0].data || [];
         S.ov = {};
         (r[1].data || []).forEach(function (o) { S.ov[o.exam_id] = o; });
+      }
+      if (r[2] && r[2].error) {
+        var hmsg = (r[2].error && r[2].error.message) || String(r[2].error);
+        S.history = [];
+        S.historyMissing = /does not exist|schema cache|relation/i.test(hmsg);
+        S.historyError = S.historyMissing ? '' : hmsg;
+      } else {
+        S.history = (r[2] && r[2].data) || [];
+        S.historyMissing = false;
+        S.historyError = '';
       }
     } catch (err) {
       S.error = (err && err.message) || String(err);
@@ -114,6 +132,9 @@
     var appState = getState();
     if (!appState || !appState.currentUser || appState.currentUser.role !== 'admin') {
       S.loaded = false;
+      S.history = [];
+      S.historyMissing = false;
+      S.historyError = '';
       return '<div class="p-6 rounded-2xl bg-white border text-rose-700">Admin access required.</div>';
     }
     if ((!S.loaded || S.error) && !S.loading) load();
@@ -149,10 +170,50 @@
         btn(e.is_published ? L('unpublish') + ' / ' + L('share') : L('publish'), "pdfx.pub('" + e.id + "')") +
         btn(L('edit'), "pdfx.edit('" + e.id + "')") + btn(L('del'), "pdfx.del('" + e.id + "')", RED) + '</div></div>';
     }).join('');
-    return '<div class="space-y-5"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><h1 class="text-2xl font-extrabold text-slate-900">' + L('page') + '</h1>' +
+    return '<div class="space-y-6"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><h1 class="text-2xl font-extrabold text-slate-900">' + L('page') + '</h1>' +
       '<p class="text-sm text-slate-500 mt-0.5">' + L('sub') + '</p></div>' +
       '<button type="button" onclick="pdfx.edit()" class="self-start px-4 py-2.5 rounded-xl text-sm font-bold ' + BLUE + ' shadow-sm">+ ' + L('create') + '</button></div>' +
-      (cards ? '<div class="grid gap-4 lg:grid-cols-2">' + cards + '</div>' : '<div class="' + CARD + ' py-12 text-center text-slate-400 text-sm">' + L('none') + '</div>') + '</div>';
+      (cards ? '<div class="grid gap-4 lg:grid-cols-2">' + cards + '</div>' : '<div class="' + CARD + ' py-12 text-center text-slate-400 text-sm">' + L('none') + '</div>') +
+      renderPdfPublishedHistory() + '</div>';
+  }
+
+  function renderPdfPublishedHistory() {
+    var rows = (Array.isArray(S.history) ? S.history : [])
+      .filter(function (item) { return item && item.exam_type === 'PDF'; })
+      .slice()
+      .sort(function (a, b) { return new Date(b.published_at).getTime() - new Date(a.published_at).getTime(); });
+
+    var body;
+    if (S.historyMissing) {
+      body = '<div class="p-4 m-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-sm font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+        '<span>Published History database setup is not done yet. Open Supabase \u2192 SQL Editor and run <span class="font-mono">published-exam-history.sql</span>, then refresh.</span>' +
+        btn(L('retry'), 'pdfx.reload()') + '</div>';
+    } else if (S.historyError) {
+      body = '<div class="p-4 m-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+        '<span>' + esc(S.historyError) + '</span>' + btn(L('retry'), 'pdfx.reload()') + '</div>';
+    } else {
+      var trs = rows.length ? rows.map(function (item, idx) {
+        return '<tr class="hover:bg-slate-50/70 transition">' +
+          '<td class="py-3.5 px-6 font-bold text-slate-500">' + (idx + 1) + '</td>' +
+          '<td class="py-3.5 px-4 font-bold text-slate-900">' + esc(item.exam_name) + '</td>' +
+          '<td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">' + esc(fmtDateOnly(item.published_at)) + '</td>' +
+          '<td class="py-3.5 px-4 text-slate-600 font-mono text-xs whitespace-nowrap">' + esc(fmtTimeOnly(item.published_at)) + '</td>' +
+          '<td class="py-3.5 px-6 text-right whitespace-nowrap"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' + esc(item.status || 'Published') + '</span></td>' +
+          '</tr>';
+      }).join('') : '<tr><td colspan="5" class="py-10 text-center text-slate-400">No PDF exams have been published yet.</td></tr>';
+
+      body = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse">' +
+        '<thead><tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/70">' +
+        '<th class="py-3.5 px-6 w-16">No.</th><th class="py-3.5 px-4">Paper Name</th><th class="py-3.5 px-4">Published Date</th><th class="py-3.5 px-4">Published Time</th><th class="py-3.5 px-6 text-right">Status</th>' +
+        '</tr></thead><tbody class="divide-y divide-slate-100 text-sm">' + trs + '</tbody></table></div>';
+    }
+
+    return '<div class="' + CARD + ' overflow-hidden">' +
+      '<div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+        '<div><h2 class="text-lg font-extrabold text-slate-900">PDF Published History</h2>' +
+        '<p class="text-xs text-slate-500 mt-0.5">Permanent record of published PDF examinations (newest first).</p></div>' +
+        '<span class="self-start sm:self-auto px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">' + rows.length + ' ' + (rows.length === 1 ? 'record' : 'records') + '</span>' +
+      '</div>' + body + '</div>';
   }
 
   /* ----- create / edit modal ----- */
@@ -312,17 +373,54 @@
       '<div class="grid grid-cols-2 gap-3"><div><label class="' + LAB + '">' + L('f_start') + '</label><input id="px-st" type="datetime-local" value="' + toLocalInput(e.starts_at) + '" class="' + INP + '" /></div>' +
       '<div><label class="' + LAB + '">' + L('f_end') + '</label><input id="px-en" type="datetime-local" value="' + toLocalInput(e.ends_at) + '" class="' + INP + '" /></div></div>' +
       '<div><label class="' + LAB + '">' + L('f_review') + '</label><select id="px-rv" class="' + INP + '"><option value="immediately"' + sel('immediately') + '>' + L('rv_immediately') + '</option><option value="after_close"' + sel('after_close') + '>' + L('rv_after_close') + '</option><option value="never"' + sel('never') + '>' + L('rv_never') + '</option></select></div>' +
-      '<div class="pt-3 flex flex-wrap justify-end gap-2 border-t border-slate-100">' + btn(L('cancel'), 'closeCustomModal()') +
+      '<div id="px-pub-actions" class="pt-3 flex flex-wrap justify-end gap-2 border-t border-slate-100">' + btn(L('cancel'), 'closeCustomModal()') +
       (e.is_published ? btn(L('unpublish'), "pdfx.setPub('" + id + "',false)", RED) + btn(L('save'), "pdfx.setPub('" + id + "',true)", BLUE) : btn(L('publish'), "pdfx.setPub('" + id + "',true)", BLUE)) + '</div></div>');
   }
   async function setPub(id, on) {
-    var e = byId(id), st = $('px-st').value, en = $('px-en').value;
+    if (S.pubBusy) return;
+    var e = byId(id); if (!e) return;
+    var st = $('px-st').value, en = $('px-en').value;
     if (st && en && new Date(en) <= new Date(st)) { showToast(L('e_dates'), 'error'); return; }
     if (on && +ovOf(id).keys_set < e.question_count) { showToast(L('e_key'), 'error'); return; }
-    var r = await sb().from('pdf_exams').update({ is_published: on, starts_at: st ? new Date(st).toISOString() : null, ends_at: en ? new Date(en).toISOString() : null, review_mode: $('px-rv').value }).eq('id', id);
-    if (r.error) { showToast(r.error.message, 'error'); return; }
-    closeCustomModal(); showToast(on ? L('ok_pub') : L('ok_unpub')); await load(true);
-    if (on && !e.is_published) pub(id);
+    var wasPublished = !!e.is_published;
+    S.pubBusy = true;
+    var act = $('px-pub-actions');
+    if (act) Array.prototype.forEach.call(act.querySelectorAll('button'), function (b) { b.disabled = true; });
+    try {
+      var r = await sb().from('pdf_exams').update({ is_published: on, starts_at: st ? new Date(st).toISOString() : null, ends_at: en ? new Date(en).toISOString() : null, review_mode: $('px-rv').value }).eq('id', id);
+      if (r.error) { showToast(r.error.message, 'error'); return; }
+      var toastMsg = on ? L('ok_pub') : L('ok_unpub');
+      var toastType = 'success';
+      if (on && !wasPublished) {
+        var histRow = {
+          id: genHistoryId(),
+          exam_id: String(e.id),
+          exam_type: 'PDF',
+          exam_name: String(e.title || 'Untitled Paper'),
+          published_at: new Date().toISOString(),
+          status: 'Published'
+        };
+        var hr = await sb().from('published_exam_history').insert(histRow);
+        if (hr.error) {
+          var hmsg = hr.error.message || 'Could not save PDF published history.';
+          if (/does not exist|schema cache|relation/i.test(hmsg)) {
+            S.historyMissing = true;
+            toastMsg = 'Published, but run published-exam-history.sql in Supabase to enable PDF History.';
+          } else {
+            toastMsg = 'Published, but history save failed: ' + hmsg;
+          }
+          toastType = 'error';
+        }
+      }
+      closeCustomModal();
+      showToast(toastMsg, toastType);
+      await load(true);
+      if (on && !wasPublished) pub(id);
+    } finally {
+      S.pubBusy = false;
+      var actAfter = $('px-pub-actions');
+      if (actAfter) Array.prototype.forEach.call(actAfter.querySelectorAll('button'), function (b) { b.disabled = false; });
+    }
   }
   function copy(inputId) {
     var el = $(inputId); el.select();

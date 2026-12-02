@@ -2076,6 +2076,95 @@
               `;
             }).join('')}
           </div>
+
+          ${renderMcqPublishedHistorySection()}
+        </div>
+      `;
+    }
+
+    function escHistoryHtml(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatHistoryDate(iso) {
+      if (!iso) return '\u2014';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '\u2014';
+      return d.toLocaleDateString([], { year: 'numeric', month: 'short', day: '2-digit' });
+    }
+
+    function formatHistoryTime(iso) {
+      if (!iso) return '\u2014';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '\u2014';
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function renderMcqPublishedHistorySection() {
+      const data = state.data || {};
+      const rows = (Array.isArray(data.mcqPublishedHistory) ? data.mcqPublishedHistory : [])
+        .filter(item => item && item.exam_type === 'MCQ')
+        .slice()
+        .sort((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime());
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">MCQ Published History</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Permanent record of published MCQ examinations (newest first).</p>
+            </div>
+            <span class="self-start sm:self-auto px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">${rows.length} ${rows.length === 1 ? 'record' : 'records'}</span>
+          </div>
+          ${data.mcqHistoryMissing ? `
+            <div class="p-4 m-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-sm font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span>Published History database setup is not done yet. Open Supabase → SQL Editor and run <span class="font-mono">published-exam-history.sql</span>, then refresh.</span>
+              <button type="button" onclick="window.__classproReloadMcqHistory && window.__classproReloadMcqHistory()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-bold border border-rose-300 bg-white text-rose-700 hover:bg-rose-50">Retry</button>
+            </div>
+          ` : data.mcqHistoryError ? `
+            <div class="p-4 m-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span>${escHistoryHtml(data.mcqHistoryError)}</span>
+              <button type="button" onclick="window.__classproReloadMcqHistory && window.__classproReloadMcqHistory()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-bold border border-rose-300 bg-white text-rose-700 hover:bg-rose-50">Retry</button>
+            </div>
+          ` : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/70">
+                    <th class="py-3.5 px-6 w-16">No.</th>
+                    <th class="py-3.5 px-4">Exam Name</th>
+                    <th class="py-3.5 px-4">Published Date</th>
+                    <th class="py-3.5 px-4">Published Time</th>
+                    <th class="py-3.5 px-6 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                  ${rows.length === 0 ? `
+                    <tr>
+                      <td colspan="5" class="py-10 text-center text-slate-400">No MCQ exams have been published yet.</td>
+                    </tr>
+                  ` : rows.map((item, idx) => `
+                    <tr class="hover:bg-slate-50/70 transition">
+                      <td class="py-3.5 px-6 font-bold text-slate-500">${idx + 1}</td>
+                      <td class="py-3.5 px-4 font-bold text-slate-900">${escHistoryHtml(item.exam_name)}</td>
+                      <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${escHistoryHtml(formatHistoryDate(item.published_at))}</td>
+                      <td class="py-3.5 px-4 text-slate-600 font-mono text-xs whitespace-nowrap">${escHistoryHtml(formatHistoryTime(item.published_at))}</td>
+                      <td class="py-3.5 px-6 text-right whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                          ${escHistoryHtml(item.status || 'Published')}
+                        </span>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
         </div>
       `;
     }
@@ -2255,7 +2344,7 @@
             </div>
             <div class="pt-4 flex justify-end gap-2.5 border-t border-slate-100">
               <button type="button" onclick="closeCustomModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
-              <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-1.5">
+              <button type="submit" id="pub-confirm-btn" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-1.5">
                 <i data-lucide="send" class="w-3.5 h-3.5"></i> Publish Now
               </button>
             </div>
@@ -2264,21 +2353,53 @@
       `);
     }
 
-    function confirmPublishBatchesSubmit(e, paperId) {
+    async function confirmPublishBatchesSubmit(e, paperId) {
       e.preventDefault();
       const paper = state.data.papers.find(p => p.id === paperId);
-      if (!paper) return;
+      if (!paper || paper._publishing) return;
       const chosenBatches = Array.from(document.querySelectorAll('input[name="pub-batches"]:checked')).map(cb => cb.value);
       if (chosenBatches.length === 0) {
         showToast("Select at least one batch before publishing.", "error");
         return;
       }
+      if (paper.status === 'Published') {
+        closeCustomModal();
+        render();
+        return;
+      }
+      const btn = document.getElementById('pub-confirm-btn');
+      if (btn) btn.disabled = true;
+      paper._publishing = true;
+      const prevStatus = paper.status;
+      const prevBatches = Array.isArray(paper.targetBatches) ? [...paper.targetBatches] : [];
       paper.targetBatches = chosenBatches;
       paper.status = 'Published';
-      saveData();
-      closeCustomModal();
-      showToast(`Published to: ${chosenBatches.join(', ')}`);
-      render();
+      try {
+        if (typeof window.saveDataAsync === 'function') {
+          await window.saveDataAsync();
+        } else {
+          saveData();
+        }
+        let histRes = null;
+        if (typeof window.__classproRecordMcqPublish === 'function') {
+          histRes = await window.__classproRecordMcqPublish(paper);
+        }
+        closeCustomModal();
+        if (histRes && histRes.missing) {
+          showToast("Published, but run published-exam-history.sql in Supabase to enable MCQ History.", "error");
+        } else if (histRes && !histRes.ok && histRes.error) {
+          showToast(`Published, but history save failed: ${histRes.error}`, "error");
+        } else {
+          showToast(`Published to: ${chosenBatches.join(', ')}`);
+        }
+        render();
+      } catch (err) {
+        paper.status = prevStatus;
+        paper.targetBatches = prevBatches;
+        if (btn) btn.disabled = false;
+      } finally {
+        delete paper._publishing;
+      }
     }
 
     function togglePaperStatus(paperId) {
@@ -3650,7 +3771,15 @@
   };
 
   function emptyData() {
-    return { settings: Object.assign({}, DEFAULT_SETTINGS), users: [], papers: [], results: [] };
+    return {
+      settings: Object.assign({}, DEFAULT_SETTINGS),
+      users: [],
+      papers: [],
+      results: [],
+      mcqPublishedHistory: [],
+      mcqHistoryMissing: false,
+      mcqHistoryError: ''
+    };
   }
 
   // Never load the old demo data again.
@@ -3756,6 +3885,84 @@
     state.data = d;
   }
 
+  function genHistoryId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return 'HIS-' + window.crypto.randomUUID();
+    }
+    var a = new Uint8Array(8);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
+    else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+    var hex = Array.prototype.map.call(a, function (n) { return n.toString(16).padStart(2, '0'); }).join('');
+    return 'HIS-' + Date.now().toString(36).toUpperCase() + '-' + hex.toUpperCase();
+  }
+
+  async function fetchMcqPublishedHistory() {
+    var res = await sb
+      .from('published_exam_history')
+      .select('id,exam_id,exam_type,exam_name,published_at,status')
+      .eq('exam_type', 'MCQ')
+      .order('published_at', { ascending: false });
+    if (res.error) {
+      var msg = res.error.message || 'Could not load MCQ published history.';
+      return {
+        rows: [],
+        missing: /does not exist|schema cache|relation/i.test(msg),
+        error: msg
+      };
+    }
+    return { rows: res.data || [], missing: false, error: '' };
+  }
+
+  window.__classproReloadMcqHistory = async function () {
+    if (!isAdminUser() || !state.data) return;
+    try {
+      var res = await fetchMcqPublishedHistory();
+      state.data.mcqPublishedHistory = res.rows;
+      state.data.mcqHistoryMissing = !!res.missing;
+      state.data.mcqHistoryError = res.error || '';
+      render();
+    } catch (err) {
+      state.data.mcqHistoryError = (err && err.message) || String(err);
+      render();
+    }
+  };
+
+  window.__classproRecordMcqPublish = async function (paper) {
+    if (!isAdminUser() || !paper) return { ok: false, error: 'Admin access required.' };
+    var row = {
+      id: genHistoryId(),
+      exam_id: String(paper.id),
+      exam_type: 'MCQ',
+      exam_name: String(paper.title || 'Untitled Exam'),
+      published_at: new Date().toISOString(),
+      status: 'Published'
+    };
+    var res = await sb.from('published_exam_history').insert(row).select().single();
+    if (res.error) {
+      var msg = res.error.message || 'Could not save MCQ published history.';
+      var missing = /does not exist|schema cache|relation/i.test(msg);
+      if (state.data) {
+        if (missing) state.data.mcqHistoryMissing = true;
+        else state.data.mcqHistoryError = msg;
+      }
+      return { ok: false, missing: missing, error: msg };
+    }
+    var saved = res.data || row;
+    if (state.data) {
+      var list = Array.isArray(state.data.mcqPublishedHistory) ? state.data.mcqPublishedHistory : [];
+      if (!list.some(function (x) { return x.id === saved.id; })) {
+        list.unshift(saved);
+      }
+      list.sort(function (a, b) {
+        return new Date(b.published_at).getTime() - new Date(a.published_at).getTime();
+      });
+      state.data.mcqPublishedHistory = list;
+      state.data.mcqHistoryMissing = false;
+      state.data.mcqHistoryError = '';
+    }
+    return { ok: true, row: saved };
+  };
+
   async function loadAdminData() {
     var r = await Promise.all([
       fetchAll('students', ['id']),
@@ -3764,7 +3971,11 @@
       fetchAll('question_answers', ['question_id']),
       fetchAll('results', ['submitted_at', 'id']),
       loadSettings(),
-      fetchAll('exam_years', ['year']).then(function (rows) { return { rows: rows }; }, function () { return { rows: [], missing: true }; })
+      fetchAll('exam_years', ['year']).then(function (rows) { return { rows: rows }; }, function () { return { rows: [], missing: true }; }),
+      fetchMcqPublishedHistory().catch(function (err) {
+        var msg = (err && err.message) || String(err);
+        return { rows: [], missing: /does not exist|schema cache|relation/i.test(msg), error: msg };
+      })
     ]);
     state.data = {
       examYears: r[6].rows,
@@ -3772,7 +3983,10 @@
       settings: r[5],
       users: r[0].map(mapStudent),
       papers: mapPapers(r[1], r[2], r[3]),
-      results: r[4].map(mapResult)
+      results: r[4].map(mapResult),
+      mcqPublishedHistory: r[7].rows || [],
+      mcqHistoryMissing: !!r[7].missing,
+      mcqHistoryError: r[7].error || ''
     };
     if (window.cpRebuildBatches) window.cpRebuildBatches();
     takeSnapshot();
@@ -3963,24 +4177,40 @@
 
   var syncing = false;
   var syncAgain = false;
+  var syncWaiters = [];
   async function runSync() {
     syncing = true;
+    var lastErr = null;
     try {
       do {
         syncAgain = false;
         await syncAdmin();
       } while (syncAgain);
     } catch (err) {
+      lastErr = err;
       console.error(err);
       showToast('Cloud save failed: ' + (err.message || err) + ' \u2014 your change is NOT saved yet. Check internet and try again.', 'error');
     } finally {
       syncing = false;
+      var waiters = syncWaiters.splice(0, syncWaiters.length);
+      waiters.forEach(function (w) {
+        if (lastErr) w.reject(lastErr);
+        else w.resolve();
+      });
     }
   }
   window.saveData = function () {
     if (!isAdminUser()) return;
     if (syncing) { syncAgain = true; return; }
     runSync();
+  };
+  window.saveDataAsync = function () {
+    if (!isAdminUser()) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      syncWaiters.push({ resolve: resolve, reject: reject });
+      if (syncing) { syncAgain = true; }
+      else { runSync(); }
+    });
   };
   window.addEventListener('beforeunload', function (e) {
     if (syncing) { e.preventDefault(); e.returnValue = ''; }
@@ -4591,7 +4821,7 @@
   };
 })();
 </script>
-<script src="pdf-exam-admin.js?v=20261202b"></script>
+<script src="pdf-exam-admin.js?v=20261203a"></script>
 <script src="pdf-exam-student.js?v=20261202b"></script>
 </body>
 </html>

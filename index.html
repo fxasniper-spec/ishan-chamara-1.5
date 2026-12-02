@@ -2104,8 +2104,19 @@
       return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
 
+    function renderHistoryYearBadges(yearText) {
+      const raw = String(yearText || '').trim();
+      if (!raw) return '<span class="text-xs text-slate-400">\u2014</span>';
+      const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+      if (!parts.length) return '<span class="text-xs text-slate-400">\u2014</span>';
+      return '<div class="flex flex-wrap gap-1.5">' + parts.map(y =>
+        `<span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200/80 text-slate-700 text-[11px] font-bold whitespace-nowrap">${escHistoryHtml(y)}</span>`
+      ).join('') + '</div>';
+    }
+
     function renderMcqPublishedHistorySection() {
       const data = state.data || {};
+      const allPapers = (state.__real && state.__real.papers) || data.papers || [];
       const rows = (Array.isArray(data.mcqPublishedHistory) ? data.mcqPublishedHistory : [])
         .filter(item => item && item.exam_type === 'MCQ')
         .slice()
@@ -2137,6 +2148,7 @@
                   <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/70">
                     <th class="py-3.5 px-6 w-16">No.</th>
                     <th class="py-3.5 px-4">Exam Name</th>
+                    <th class="py-3.5 px-4">Exam Year</th>
                     <th class="py-3.5 px-4">Published Date</th>
                     <th class="py-3.5 px-4">Published Time</th>
                     <th class="py-3.5 px-6 text-right">Status</th>
@@ -2145,12 +2157,16 @@
                 <tbody class="divide-y divide-slate-100 text-sm">
                   ${rows.length === 0 ? `
                     <tr>
-                      <td colspan="5" class="py-10 text-center text-slate-400">No MCQ exams have been published yet.</td>
+                      <td colspan="6" class="py-10 text-center text-slate-400">No MCQ exams have been published yet.</td>
                     </tr>
-                  ` : rows.map((item, idx) => `
+                  ` : rows.map((item, idx) => {
+                    const matchedPaper = !item.exam_year ? allPapers.find(p => p.id === item.exam_id) : null;
+                    const yearLabel = item.exam_year || (matchedPaper ? getPaperTargetBatches(matchedPaper).join(', ') : '');
+                    return `
                     <tr class="hover:bg-slate-50/70 transition">
                       <td class="py-3.5 px-6 font-bold text-slate-500">${idx + 1}</td>
                       <td class="py-3.5 px-4 font-bold text-slate-900">${escHistoryHtml(item.exam_name)}</td>
+                      <td class="py-3.5 px-4">${renderHistoryYearBadges(yearLabel)}</td>
                       <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${escHistoryHtml(formatHistoryDate(item.published_at))}</td>
                       <td class="py-3.5 px-4 text-slate-600 font-mono text-xs whitespace-nowrap">${escHistoryHtml(formatHistoryTime(item.published_at))}</td>
                       <td class="py-3.5 px-6 text-right whitespace-nowrap">
@@ -2160,7 +2176,8 @@
                         </span>
                       </td>
                     </tr>
-                  `).join('')}
+                  `;
+                  }).join('')}
                 </tbody>
               </table>
             </div>
@@ -3899,9 +3916,16 @@
   async function fetchMcqPublishedHistory() {
     var res = await sb
       .from('published_exam_history')
-      .select('id,exam_id,exam_type,exam_name,published_at,status')
+      .select('id,exam_id,exam_type,exam_name,exam_year,published_at,status')
       .eq('exam_type', 'MCQ')
       .order('published_at', { ascending: false });
+    if (res.error && /exam_year|column.*does not exist/i.test(res.error.message || '')) {
+      res = await sb
+        .from('published_exam_history')
+        .select('id,exam_id,exam_type,exam_name,published_at,status')
+        .eq('exam_type', 'MCQ')
+        .order('published_at', { ascending: false });
+    }
     if (res.error) {
       var msg = res.error.message || 'Could not load MCQ published history.';
       return {
@@ -3929,15 +3953,23 @@
 
   window.__classproRecordMcqPublish = async function (paper) {
     if (!isAdminUser() || !paper) return { ok: false, error: 'Admin access required.' };
+    var examYearText = (typeof getPaperTargetBatches === 'function' ? getPaperTargetBatches(paper) : (paper.targetBatches || [])).join(', ');
     var row = {
       id: genHistoryId(),
       exam_id: String(paper.id),
       exam_type: 'MCQ',
       exam_name: String(paper.title || 'Untitled Exam'),
+      exam_year: examYearText || null,
       published_at: new Date().toISOString(),
       status: 'Published'
     };
     var res = await sb.from('published_exam_history').insert(row).select().single();
+    if (res.error && /exam_year|column.*does not exist/i.test(res.error.message || '')) {
+      var fallbackRow = Object.assign({}, row);
+      delete fallbackRow.exam_year;
+      res = await sb.from('published_exam_history').insert(fallbackRow).select().single();
+      if (!res.error && res.data) res.data.exam_year = examYearText || null;
+    }
     if (res.error) {
       var msg = res.error.message || 'Could not save MCQ published history.';
       var missing = /does not exist|schema cache|relation/i.test(msg);
@@ -4821,7 +4853,7 @@
   };
 })();
 </script>
-<script src="pdf-exam-admin.js?v=20261203a"></script>
+<script src="pdf-exam-admin.js?v=20261203b"></script>
 <script src="pdf-exam-student.js?v=20261202b"></script>
 </body>
 </html>

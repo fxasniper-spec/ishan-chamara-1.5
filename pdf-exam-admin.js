@@ -80,6 +80,20 @@
   function btn(label, fn, cls) { return '<button type="button" onclick="' + fn + '" class="px-3.5 py-2 rounded-xl text-xs font-bold ' + (cls || 'border border-slate-300 text-slate-700 hover:bg-slate-50') + '">' + label + '</button>'; }
   var BLUE = 'bg-blue-600 hover:bg-blue-700 text-white', RED = 'border border-rose-200 text-rose-600 hover:bg-rose-50';
 
+  async function fetchPdfHistory(client) {
+    var r = await client.from('published_exam_history')
+      .select('id,exam_id,exam_type,exam_name,exam_year,published_at,status')
+      .eq('exam_type', 'PDF')
+      .order('published_at', { ascending: false });
+    if (r.error && /exam_year|column.*does not exist/i.test(r.error.message || '')) {
+      r = await client.from('published_exam_history')
+        .select('id,exam_id,exam_type,exam_name,published_at,status')
+        .eq('exam_type', 'PDF')
+        .order('published_at', { ascending: false });
+    }
+    return r;
+  }
+
   /* ---------- data ---------- */
   async function load(silent) {
     if (!silent) { S.loading = true; }
@@ -89,7 +103,7 @@
       var r = await Promise.all([
         client.from('pdf_exams').select('*').order('created_at', { ascending: false }),
         client.from('pdf_exam_overview').select('*'),
-        client.from('published_exam_history').select('id,exam_id,exam_type,exam_name,published_at,status').eq('exam_type', 'PDF').order('published_at', { ascending: false }).then(function (x) { return x; }, function (err) { return { error: err }; })
+        fetchPdfHistory(client).then(function (x) { return x; }, function (err) { return { error: err }; })
       ]);
       if (r[0].error) {
         S.error = r[0].error.message;
@@ -177,6 +191,25 @@
       renderPdfPublishedHistory() + '</div>';
   }
 
+  function resolvePdfExamYear(e) {
+    if (!e || !e.exam_year_id) return 'All Years';
+    var appState = getState();
+    var years = (appState && appState.data && appState.data.examYears) || [];
+    var y = years.find(function (yr) { return yr.id === e.exam_year_id; });
+    if (y) return y.label || (y.year + ' A/L');
+    return '';
+  }
+
+  function renderYearBadges(yearText) {
+    var raw = String(yearText || '').trim();
+    if (!raw) return '<span class="text-xs text-slate-400">\u2014</span>';
+    var parts = raw.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!parts.length) return '<span class="text-xs text-slate-400">\u2014</span>';
+    return '<div class="flex flex-wrap gap-1.5">' + parts.map(function (y) {
+      return '<span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200/80 text-slate-700 text-[11px] font-bold whitespace-nowrap">' + esc(y) + '</span>';
+    }).join('') + '</div>';
+  }
+
   function renderPdfPublishedHistory() {
     var rows = (Array.isArray(S.history) ? S.history : [])
       .filter(function (item) { return item && item.exam_type === 'PDF'; })
@@ -193,18 +226,21 @@
         '<span>' + esc(S.historyError) + '</span>' + btn(L('retry'), 'pdfx.reload()') + '</div>';
     } else {
       var trs = rows.length ? rows.map(function (item, idx) {
+        var matchedExam = !item.exam_year ? byId(item.exam_id) : null;
+        var yrText = item.exam_year || (matchedExam ? resolvePdfExamYear(matchedExam) : '');
         return '<tr class="hover:bg-slate-50/70 transition">' +
           '<td class="py-3.5 px-6 font-bold text-slate-500">' + (idx + 1) + '</td>' +
           '<td class="py-3.5 px-4 font-bold text-slate-900">' + esc(item.exam_name) + '</td>' +
+          '<td class="py-3.5 px-4">' + renderYearBadges(yrText) + '</td>' +
           '<td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">' + esc(fmtDateOnly(item.published_at)) + '</td>' +
           '<td class="py-3.5 px-4 text-slate-600 font-mono text-xs whitespace-nowrap">' + esc(fmtTimeOnly(item.published_at)) + '</td>' +
           '<td class="py-3.5 px-6 text-right whitespace-nowrap"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' + esc(item.status || 'Published') + '</span></td>' +
           '</tr>';
-      }).join('') : '<tr><td colspan="5" class="py-10 text-center text-slate-400">No PDF exams have been published yet.</td></tr>';
+      }).join('') : '<tr><td colspan="6" class="py-10 text-center text-slate-400">No PDF exams have been published yet.</td></tr>';
 
       body = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse">' +
         '<thead><tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/70">' +
-        '<th class="py-3.5 px-6 w-16">No.</th><th class="py-3.5 px-4">Paper Name</th><th class="py-3.5 px-4">Published Date</th><th class="py-3.5 px-4">Published Time</th><th class="py-3.5 px-6 text-right">Status</th>' +
+        '<th class="py-3.5 px-6 w-16">No.</th><th class="py-3.5 px-4">Paper Name</th><th class="py-3.5 px-4">Exam Year</th><th class="py-3.5 px-4">Published Date</th><th class="py-3.5 px-4">Published Time</th><th class="py-3.5 px-6 text-right">Status</th>' +
         '</tr></thead><tbody class="divide-y divide-slate-100 text-sm">' + trs + '</tbody></table></div>';
     }
 
@@ -397,10 +433,16 @@
           exam_id: String(e.id),
           exam_type: 'PDF',
           exam_name: String(e.title || 'Untitled Paper'),
+          exam_year: resolvePdfExamYear(e) || null,
           published_at: new Date().toISOString(),
           status: 'Published'
         };
         var hr = await sb().from('published_exam_history').insert(histRow);
+        if (hr.error && /exam_year|column.*does not exist/i.test(hr.error.message || '')) {
+          var fallbackRow = Object.assign({}, histRow);
+          delete fallbackRow.exam_year;
+          hr = await sb().from('published_exam_history').insert(fallbackRow);
+        }
         if (hr.error) {
           var hmsg = hr.error.message || 'Could not save PDF published history.';
           if (/does not exist|schema cache|relation/i.test(hmsg)) {

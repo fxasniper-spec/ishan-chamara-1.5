@@ -269,7 +269,7 @@
     pending = false;
     var s = st();
     if (!s || !s.currentUser || s.currentUser.role !== 'admin' || s.activeRoute !== 'settings') return;
-    var host = document.querySelector('.max-w-2xl.space-y-6');
+    var host = document.getElementById('admin-settings-host') || document.querySelector('.max-w-5xl.space-y-6, .max-w-2xl.space-y-6');
     if (!host || host.querySelector('#bk-card')) return;
     host.insertAdjacentHTML('beforeend', cardHtml());
     $('bk-b1').onclick = downloadFull;

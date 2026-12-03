@@ -570,6 +570,7 @@
       mobileSidebarOpen: false,
       mobileLandingMenuOpen: false,
       platformTab: 'mcq', // 'mcq' | 'pdf' | 'history' | 'analytics'
+      settingsTab: 'teacher', // 'teacher' | 'courses' | 'success' | 'contact'
       // Sub-view states
       editingPaperId: null,     // For PaperBuilderPage
       viewingResultId: null,    // For ResultDetailView
@@ -792,99 +793,226 @@
       }, 40);
     }
 
-    const ACADEMY_COURSES = [
-      {
-        id: 'al-2027',
-        badge: '2027 A/L Batch',
-        statusLabel: 'Active Intake',
-        isPlaceholder: false,
-        icon: 'book-open-check',
-        title: 'G.C.E. A/L Accounting — 2027',
-        shortDesc: 'Complete Advanced Level Accounting theory, double-entry principles, financial reporting, and structured online MCQ & PDF exam practice.',
-        highlights: [
-          'Core double-entry bookkeeping, trial balances & ledger control accounts',
-          'Financial statements for sole traders, partnerships & limited companies',
-          'Weekly timed online MCQ drills and downloadable PDF structured papers',
-          'Individual performance tracking and instant answer explanations'
-        ],
-        scheduleNote: 'Class Schedule: Monday – Saturday [Editable: Add exact batch days & timings]'
-      },
-      {
-        id: 'al-2028',
-        badge: '2028 A/L Batch',
-        statusLabel: 'Foundation Batch',
-        isPlaceholder: false,
-        icon: 'layers',
-        title: 'G.C.E. A/L Accounting — 2028',
-        shortDesc: 'Step-by-step conceptual foundation from accounting equations and prime entry books through guided worked examples and regular assessments.',
-        highlights: [
-          'Strong conceptual grounding in accounting principles and concepts',
-          'Guided worked examples with structured class tutes & revision notes',
-          'Progressive topic-wise MCQ assessments on the student portal',
-          'Early familiarity with A/L examination question standards'
-        ],
-        scheduleNote: 'Class Schedule: Monday – Saturday [Editable: Add exact batch days & timings]'
-      },
-      {
-        id: 'al-revision',
-        badge: 'Exam Practice',
-        statusLabel: 'Online & Paper Series',
-        isPlaceholder: false,
-        icon: 'file-check-2',
-        title: 'Accounting Revision & Past Papers',
-        shortDesc: 'Focused examination preparation through past paper discussions, timed Part I MCQ papers, and structured Part II PDF paper practice.',
-        highlights: [
-          'Full timed online MCQ examinations with automated marking',
-          'Structured Part II PDF examination papers & marking scheme reviews',
-          'Exam time-management strategies and common adjustment drills',
-          'Cumulative exam history and score trend monitoring'
-        ],
-        scheduleNote: 'Schedule: [Editable: Add revision & paper class schedule]'
-      },
-      {
-        id: 'business-studies',
-        badge: 'Editable Subject',
-        statusLabel: 'Placeholder Card',
-        isPlaceholder: true,
-        icon: 'briefcase-business',
-        title: 'Business Studies [Editable]',
-        shortDesc: 'Editable course placeholder for G.C.E. A/L Business Studies. Update title, syllabus scope, or hide this card if not offered.',
-        highlights: [
-          '[Editable Placeholder: Add unit coverage & commerce syllabus overview]',
-          '[Editable Placeholder: Specify batch year and study format]',
-          'Compatible with online MCQ & PDF paper assessments'
-        ],
-        scheduleNote: '[Editable: Add timetable or mark inactive if Accounting-only]'
-      },
-      {
-        id: 'economics',
-        badge: 'Editable Subject',
-        statusLabel: 'Placeholder Card',
-        isPlaceholder: true,
-        icon: 'trending-up',
-        title: 'Economics [Editable]',
-        shortDesc: 'Editable course placeholder for G.C.E. A/L Economics. Customize microeconomics, macroeconomics, and assessment details as needed.',
-        highlights: [
-          '[Editable Placeholder: Add syllabus structure & revision notes]',
-          '[Editable Placeholder: Specify offered A/L batches and timings]',
-          'Compatible with online MCQ & PDF paper assessments'
-        ],
-        scheduleNote: '[Editable: Add timetable or mark inactive if Accounting-only]'
-      }
-    ];
+    const DEFAULT_LANDING_CONFIG = {
+      heroEyebrow: 'G.C.E. A/L Accountancy · 2027 & 2028 Batches',
+      heroTitlePrefix: 'Master Accounting.',
+      heroTitleHighlight: 'Build Your Future.',
+      heroSubtitle: 'Learn Advanced Level Accountancy with clarity and exam precision under Ishan Chamara. Combine structured conceptual lessons with timed online MCQ and PDF examinations built for consistent academic excellence.',
+      heroTeacherSubtext: 'BSc (Mgt) — USJP · ICASL Part Qualified',
+      heroTeacherBadge: 'Accounting',
+      showHeroStats: true,
+      showHeroSideCards: true,
+
+      showAboutSection: true,
+      teacherName: 'Ishan Chamara',
+      teacherSubtitle: 'Accountancy Educator · 2027 & 2028 G.C.E. A/L',
+      teacherBio: 'Dedicated to building genuine conceptual mastery in Advanced Level Accounting. Lessons combine clear theory foundations, systematic worked examples, and disciplined online examination practice so students walk into the examination hall prepared and confident.',
+      teacherPhone: '075 0917 954',
+      showTeacherPhone: true,
+      teacherCards: [
+        {
+          id: 'credAcademic',
+          visible: true,
+          icon: 'graduation-cap',
+          label: 'Educational Qualifications',
+          title: 'BSc (Mgt) — USJP',
+          detail: 'ICASL Part Qualified'
+        },
+        {
+          id: 'credExperience',
+          visible: true,
+          icon: 'briefcase-business',
+          label: 'Professional Experience',
+          title: 'Executive Officer at a reputed company',
+          detail: ''
+        },
+        {
+          id: 'credPhilosophy',
+          visible: true,
+          icon: 'compass',
+          label: 'Teaching Philosophy',
+          title: 'Concept-First Double Entry & Exam Discipline',
+          detail: ''
+        },
+        {
+          id: 'credAchievements',
+          visible: false,
+          icon: 'award',
+          label: 'Achievements',
+          title: 'Academic Highlights',
+          detail: ''
+        }
+      ],
+
+      showCoursesSection: true,
+      coursesHeading: 'Accountancy Programmes Built for Exam Mastery',
+      coursesSubtitle: 'Select a batch to review syllabus coverage, digital MCQ/PDF exam structure, and enrollment details.',
+      courses: [
+        {
+          id: 'al-2027',
+          visible: true,
+          badge: '2027 A/L Batch',
+          statusLabel: 'Active Intake',
+          icon: 'book-open-check',
+          title: 'G.C.E. A/L Accounting — 2027',
+          shortDesc: 'Complete Advanced Level Accounting theory, double-entry principles, financial reporting, and structured online MCQ & PDF exam practice.',
+          highlights: [
+            'Core double-entry bookkeeping, trial balances & ledger control accounts',
+            'Financial statements for sole traders, partnerships & limited companies',
+            'Weekly timed online MCQ drills and downloadable PDF structured papers',
+            'Individual performance tracking and instant answer explanations'
+          ],
+          scheduleNote: 'Class Schedule: Monday – Saturday'
+        },
+        {
+          id: 'al-2028',
+          visible: true,
+          badge: '2028 A/L Batch',
+          statusLabel: 'Foundation Batch',
+          icon: 'layers',
+          title: 'G.C.E. A/L Accounting — 2028',
+          shortDesc: 'Step-by-step conceptual foundation from accounting equations and prime entry books through guided worked examples and regular assessments.',
+          highlights: [
+            'Strong conceptual grounding in accounting principles and concepts',
+            'Guided worked examples with structured class tutes & revision notes',
+            'Progressive topic-wise MCQ assessments on the student portal',
+            'Early familiarity with A/L examination question standards'
+          ],
+          scheduleNote: 'Class Schedule: Monday – Saturday'
+        },
+        {
+          id: 'al-revision',
+          visible: true,
+          badge: 'Exam Practice',
+          statusLabel: 'Online & Paper Series',
+          icon: 'file-check-2',
+          title: 'Accounting Revision & Past Papers',
+          shortDesc: 'Focused examination preparation through past paper discussions, timed Part I MCQ papers, and structured Part II PDF paper practice.',
+          highlights: [
+            'Full timed online MCQ examinations with automated marking',
+            'Structured Part II PDF examination papers & marking scheme reviews',
+            'Exam time-management strategies and common adjustment drills',
+            'Cumulative exam history and score trend monitoring'
+          ],
+          scheduleNote: 'Weekly Past Paper & Revision Sessions'
+        },
+        {
+          id: 'business-studies',
+          visible: false,
+          badge: 'A/L Subject',
+          statusLabel: 'Commerce Stream',
+          icon: 'briefcase-business',
+          title: 'G.C.E. A/L Business Studies',
+          shortDesc: 'Structured syllabus coverage, case study discussions, and online examination assessments for A/L Business Studies.',
+          highlights: [
+            'Complete unit-by-unit theory coverage & structured notes',
+            'Timed MCQ drills and structured question guidance'
+          ],
+          scheduleNote: 'Schedule announced for registered students'
+        },
+        {
+          id: 'economics',
+          visible: false,
+          badge: 'A/L Subject',
+          statusLabel: 'Commerce Stream',
+          icon: 'trending-up',
+          title: 'G.C.E. A/L Economics',
+          shortDesc: 'Clear microeconomics and macroeconomics instruction supported by structured past-paper drills and online assessments.',
+          highlights: [
+            'Graphical analysis, formulas, and conceptual theory clarity',
+            'Timed MCQ & structured paper revision sessions'
+          ],
+          scheduleNote: 'Schedule announced for registered students'
+        }
+      ],
+
+      showWhyUsSection: true,
+      whyUsHeading: 'Structured Teaching Backed by Modern Assessment Tools',
+      whyUsSubtitle: 'Every lesson and online assessment is engineered to replace guesswork with clarity, accuracy, and consistent revision.',
+      whyUsItems: [
+        { id: 'w1', visible: true, icon: 'lightbulb', title: 'Concept-Based Learning', desc: 'Understand the accounting logic behind double-entry adjustments, standards, and financial reporting instead of memorizing steps.' },
+        { id: 'w2', visible: true, icon: 'target', title: 'Exam-Oriented Teaching', desc: 'Structured focus on A/L marking schemes, Part I MCQ speed, and high-accuracy Part II financial statement formats.' },
+        { id: 'w3', visible: true, icon: 'folder-kanban', title: 'Structured Learning Materials', desc: 'Organized unit notes, worked adjustments, and past-paper revision packs designed for step-by-step mastery.' },
+        { id: 'w4', visible: true, icon: 'laptop', title: 'Online Examination System', desc: 'Attempt timed MCQ and PDF examinations securely from desktop or mobile with automated checkpoint saving.' },
+        { id: 'w5', visible: true, icon: 'bar-chart-3', title: 'Student Performance Tracking', desc: 'Instant grading, reviewable answer explanations, and cumulative result history to spot weak areas early.' },
+        { id: 'w6', visible: true, icon: 'shield-check', title: 'Modern Learning Environment', desc: 'Clean bilingual English and Sinhala interface with dedicated Student and Teacher portals built for high reliability.' }
+      ],
+
+      showPlatformSection: true,
+      showPortalCards: true,
+
+      showSuccessSection: true,
+      successHeading: 'Measurable Practice & Examination Readiness',
+      successSubtitle: 'Live examination portal activity paired with verified examination milestones and student feedback.',
+      showLiveStats: true,
+      showMilestones: false,
+      milestones: [
+        { id: 'm1', visible: true, label: 'Milestone 01', title: 'District & Island Merit Recognition', desc: 'Add verified A/L Accounting merit highlights or rankings from Admin Settings.' },
+        { id: 'm2', visible: true, label: 'Milestone 02', title: 'Consistent Examination Pass Rate', desc: 'Add verified batch pass-rate percentage and examination year from Admin Settings.' },
+        { id: 'm3', visible: true, label: 'Milestone 03', title: 'University Entrance Achievements', desc: 'Add verified student academic progress milestones from Admin Settings.' }
+      ],
+      showTestimonials: false,
+      testimonials: [
+        { id: 't1', visible: true, quote: 'Add a verified quote from a past or current student.', name: 'Student Name', meta: '2026 A/L' },
+        { id: 't2', visible: true, quote: 'Add a verified quote from a past or current student.', name: 'Student Name', meta: '2026 A/L' },
+        { id: 't3', visible: true, quote: 'Add a verified quote from a past or current student.', name: 'Student Name', meta: '2026 A/L' }
+      ],
+
+      showCtaSection: true,
+      ctaEyebrow: 'Ishan Chamara Accounting Academy',
+      ctaTitle: 'Your Accounting Journey Starts Here.',
+      ctaSubtitle: 'Join structured 2027 & 2028 A/L Accountancy classes or sign in to attempt your scheduled online MCQ and PDF examinations.',
+
+      showClassLocation: false,
+      classLocation: '',
+      socialFacebookVisible: false,
+      socialFacebookUrl: '',
+      socialYoutubeVisible: false,
+      socialYoutubeUrl: '',
+      socialWhatsappVisible: true,
+      socialWhatsappUrl: ''
+    };
+
+    function cloneDefaultLanding() {
+      return JSON.parse(JSON.stringify(DEFAULT_LANDING_CONFIG));
+    }
+
+    function getLandingConfig() {
+      const def = cloneDefaultLanding();
+      const saved = (state.data && state.data.settings && state.data.settings.landing) || {};
+      const merged = Object.assign({}, def, saved);
+      merged.teacherCards = Array.isArray(saved.teacherCards) ? saved.teacherCards : def.teacherCards;
+      merged.courses = Array.isArray(saved.courses) ? saved.courses : def.courses;
+      merged.whyUsItems = Array.isArray(saved.whyUsItems) ? saved.whyUsItems : def.whyUsItems;
+      merged.milestones = Array.isArray(saved.milestones) ? saved.milestones : def.milestones;
+      merged.testimonials = Array.isArray(saved.testimonials) ? saved.testimonials : def.testimonials;
+      return merged;
+    }
+
+    function sanitizeExternalUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s) || /^tel:/i.test(s) || /^mailto:/i.test(s)) return s;
+      if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(s)) return 'https://' + s;
+      return '';
+    }
 
     function openCourseModal(courseId) {
-      const c = ACADEMY_COURSES.find(item => item.id === courseId);
+      const cfg = getLandingConfig();
+      const c = (cfg.courses || []).find(item => item.id === courseId);
       if (!c) return;
+      const highlights = Array.isArray(c.highlights) ? c.highlights : [];
+      const phone = cfg.teacherPhone || '075 0917 954';
+      const telHref = 'tel:' + String(phone).replace(/[^+\d]/g, '');
       openCustomModal(`
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-[#E5E7EB]">
           <div class="flex items-start justify-between gap-4">
             <div class="flex items-center gap-3">
               <div class="w-11 h-11 rounded-xl bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] flex items-center justify-center shrink-0">
-                <i data-lucide="${c.icon}" class="w-5 h-5"></i>
+                <i data-lucide="${escHtml(c.icon || 'book-open-check')}" class="w-5 h-5"></i>
               </div>
               <div>
-                <div class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">${escHtml(c.badge)} · ${escHtml(c.statusLabel)}</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">${escHtml(c.badge || '')}${c.statusLabel ? ' · ' + escHtml(c.statusLabel) : ''}</div>
                 <h3 class="text-lg font-extrabold text-[#202124] mt-0.5">${escHtml(c.title)}</h3>
               </div>
             </div>
@@ -895,27 +1023,33 @@
 
           <p class="text-sm text-[#6B7280] leading-relaxed mt-4">${escHtml(c.shortDesc)}</p>
 
-          <div class="mt-5 pt-4 border-t border-[#E5E7EB]">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#202124] mb-3">Programme Structure</div>
-            <ul class="space-y-2.5 text-sm text-[#202124]">
-              ${c.highlights.map(h => `
-                <li class="flex items-start gap-2.5">
-                  <i data-lucide="check-circle-2" class="w-4 h-4 text-[#B91C1C] shrink-0 mt-0.5"></i>
-                  <span>${escHtml(h)}</span>
-                </li>
-              `).join('')}
-            </ul>
-          </div>
+          ${highlights.length ? `
+            <div class="mt-5 pt-4 border-t border-[#E5E7EB]">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#202124] mb-3">Programme Structure</div>
+              <ul class="space-y-2.5 text-sm text-[#202124]">
+                ${highlights.map(h => `
+                  <li class="flex items-start gap-2.5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#B91C1C] shrink-0 mt-0.5"></i>
+                    <span>${escHtml(h)}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          ` : ''}
 
-          <div class="mt-5 p-3.5 rounded-xl bg-[#F5F5F5] border border-[#E5E7EB] text-xs font-medium text-[#6B7280] flex items-center gap-2">
-            <i data-lucide="calendar" class="w-4 h-4 text-[#B91C1C] shrink-0"></i>
-            <span>${escHtml(c.scheduleNote)}</span>
-          </div>
+          ${c.scheduleNote ? `
+            <div class="mt-5 p-3.5 rounded-xl bg-[#F5F5F5] border border-[#E5E7EB] text-xs font-medium text-[#6B7280] flex items-center gap-2">
+              <i data-lucide="calendar" class="w-4 h-4 text-[#B91C1C] shrink-0"></i>
+              <span>${escHtml(c.scheduleNote)}</span>
+            </div>
+          ` : ''}
 
           <div class="mt-6 flex flex-wrap items-center justify-end gap-2.5">
-            <a href="tel:0750917954" class="px-4 py-2.5 rounded-xl border border-[#E5E7EB] text-xs font-bold text-[#202124] hover:bg-[#F5F5F5] inline-flex items-center gap-1.5 transition">
-              <i data-lucide="phone" class="w-3.5 h-3.5 text-[#B91C1C]"></i> Call 075 0917 954
-            </a>
+            ${cfg.showTeacherPhone && phone ? `
+              <a href="${telHref}" class="px-4 py-2.5 rounded-xl border border-[#E5E7EB] text-xs font-bold text-[#202124] hover:bg-[#F5F5F5] inline-flex items-center gap-1.5 transition">
+                <i data-lucide="phone" class="w-3.5 h-3.5 text-[#B91C1C]"></i> Call ${escHtml(phone)}
+              </a>
+            ` : ''}
             <button type="button" onclick="closeCustomModal(); openAuthView('login');" class="px-5 py-2.5 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
               <span>Access Student Portal</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
@@ -926,9 +1060,12 @@
     }
 
     function openEnrollmentModal() {
+      const cfg = getLandingConfig();
       const email = state.data && state.data.settings && state.data.settings.contactEmail
         ? state.data.settings.contactEmail
         : 'Contact Academy Administration';
+      const phone = cfg.teacherPhone || '075 0917 954';
+      const telHref = 'tel:' + String(phone).replace(/[^+\d]/g, '');
       openCustomModal(`
         <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#E5E7EB]">
           <div class="flex items-start justify-between gap-4">
@@ -951,18 +1088,28 @@
           </p>
 
           <div class="mt-5 space-y-3 text-sm">
-            <a href="tel:0750917954" class="flex items-center justify-between p-3.5 rounded-xl bg-[#F5F5F5] border border-[#E5E7EB] hover:border-[#B91C1C] transition">
-              <span class="flex items-center gap-2.5 font-bold text-[#202124]">
-                <i data-lucide="phone" class="w-4 h-4 text-[#B91C1C]"></i> Call or WhatsApp Inquiries
-              </span>
-              <span class="font-mono text-xs font-bold text-[#B91C1C]">075 0917 954</span>
-            </a>
+            ${cfg.showTeacherPhone && phone ? `
+              <a href="${telHref}" class="flex items-center justify-between p-3.5 rounded-xl bg-[#F5F5F5] border border-[#E5E7EB] hover:border-[#B91C1C] transition">
+                <span class="flex items-center gap-2.5 font-bold text-[#202124]">
+                  <i data-lucide="phone" class="w-4 h-4 text-[#B91C1C]"></i> Call or WhatsApp Inquiries
+                </span>
+                <span class="font-mono text-xs font-bold text-[#B91C1C]">${escHtml(phone)}</span>
+              </a>
+            ` : ''}
             <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#F5F5F5] border border-[#E5E7EB]">
               <span class="flex items-center gap-2.5 font-semibold text-[#202124]">
                 <i data-lucide="mail" class="w-4 h-4 text-[#B91C1C]"></i> Email
               </span>
               <span class="text-xs text-[#6B7280] truncate max-w-[200px]">${escHtml(email)}</span>
             </div>
+            ${cfg.showClassLocation && cfg.classLocation ? `
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#F5F5F5] border border-[#E5E7EB]">
+                <span class="flex items-center gap-2.5 font-semibold text-[#202124]">
+                  <i data-lucide="map-pin" class="w-4 h-4 text-[#B91C1C]"></i> Class Center
+                </span>
+                <span class="text-xs text-[#6B7280] truncate max-w-[200px]">${escHtml(cfg.classLocation)}</span>
+              </div>
+            ` : ''}
             <div class="p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#202124]">
               <span class="font-bold text-[#B91C1C]">Batches:</span> 2027 A/L Accounting · 2028 A/L Accounting · Revision &amp; Paper Classes
             </div>
@@ -1100,7 +1247,6 @@
           </div>
         `;
       }
-      // Default: 'mcq'
       return `
         <div class="bg-white border border-[#E5E7EB] rounded-2xl p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-4">
@@ -1163,30 +1309,47 @@
       const results = state.data.results;
       const isSi = state.lang === 'si';
       const activeTab = state.platformTab || 'mcq';
+      const cfg = getLandingConfig();
       const instituteName = (state.data && state.data.settings && state.data.settings.instituteName) || 'Ishan Chamara Accounting Classes';
-      const contactEmail = (state.data && state.data.settings && state.data.settings.contactEmail) || 'Add teacher contact email in Settings';
+      const contactEmail = (state.data && state.data.settings && state.data.settings.contactEmail) || '';
+      const phoneDisplay = cfg.teacherPhone || '075 0917 954';
+      const telHref = 'tel:' + String(phoneDisplay).replace(/[^+\d]/g, '');
+
+      const visibleTeacherCards = (cfg.teacherCards || []).filter(c => c && c.visible !== false);
+      const visibleCourses = (cfg.courses || []).filter(c => c && c.visible !== false);
+      const visibleWhyItems = (cfg.whyUsItems || []).filter(w => w && w.visible !== false);
+      const visibleMilestones = (cfg.milestones || []).filter(m => m && m.visible !== false);
+      const visibleTestimonials = (cfg.testimonials || []).filter(tm => tm && tm.visible !== false);
+
+      const fbHref = sanitizeExternalUrl(cfg.socialFacebookUrl);
+      const ytHref = sanitizeExternalUrl(cfg.socialYoutubeUrl);
+      const waRaw = String(cfg.socialWhatsappUrl || '').trim();
+      const waHref = waRaw ? (sanitizeExternalUrl(waRaw) || ('https://wa.me/' + waRaw.replace(/[^\d]/g, ''))) : telHref;
+
+      const navLinks = [
+        cfg.showAboutSection ? { id: 'about-teacher', label: isSi ? 'ගුරුවරයා ගැන' : 'About' } : null,
+        cfg.showCoursesSection && visibleCourses.length ? { id: 'landing-courses', label: isSi ? 'පාඨමාලා' : 'Courses' } : null,
+        cfg.showWhyUsSection && visibleWhyItems.length ? { id: 'why-choose-us', label: isSi ? 'අපව තෝරාගන්නේ ඇයි' : 'Why Choose Us' } : null,
+        cfg.showPlatformSection ? { id: 'online-platform', label: isSi ? 'ඩිජිටල් පද්ධතිය' : 'Platform' } : null,
+        cfg.showSuccessSection ? { id: 'student-success', label: isSi ? 'ශිෂ්‍ය සාර්ථකත්වය' : 'Results' } : null
+      ].filter(Boolean);
 
       return `
         <div class="min-h-screen flex flex-col bg-white text-[#202124]">
           <!-- TOP STICKY NAVIGATION BAR -->
           <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-              <!-- Zone 1: Clean Single-Element Brand Wordmark -->
               <button type="button" onclick="openLandingView()" class="flex items-center gap-3 cursor-pointer shrink-0 text-left">
                 ${getBrandEmblem(38)}
-                <span class="text-lg font-extrabold tracking-tight text-[#202124] whitespace-nowrap">${t('appName')}</span>
+                <span class="text-lg font-extrabold tracking-tight text-[#202124] whitespace-nowrap">${escHtml(cfg.teacherName || t('appName'))}</span>
               </button>
 
-              <!-- Zone 2: Desktop Navigation Links -->
               <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-[#6B7280]">
-                <button type="button" onclick="scrollToSection('about-teacher')" class="whitespace-nowrap hover:text-[#B91C1C] transition">${isSi ? 'ගුරුවරයා ගැන' : 'About'}</button>
-                <button type="button" onclick="scrollToSection('landing-courses')" class="whitespace-nowrap hover:text-[#B91C1C] transition">${isSi ? 'පාඨමාලා' : 'Courses'}</button>
-                <button type="button" onclick="scrollToSection('why-choose-us')" class="whitespace-nowrap hover:text-[#B91C1C] transition">${isSi ? 'අපව තෝරාගන්නේ ඇයි' : 'Why Choose Us'}</button>
-                <button type="button" onclick="scrollToSection('online-platform')" class="whitespace-nowrap hover:text-[#B91C1C] transition">${isSi ? 'ඩිජිටල් පද්ධතිය' : 'Platform'}</button>
-                <button type="button" onclick="scrollToSection('student-success')" class="whitespace-nowrap hover:text-[#B91C1C] transition">${isSi ? 'ශිෂ්‍ය සාර්ථකත්වය' : 'Results'}</button>
+                ${navLinks.map(n => `
+                  <button type="button" onclick="scrollToSection('${n.id}')" class="whitespace-nowrap hover:text-[#B91C1C] transition">${n.label}</button>
+                `).join('')}
               </nav>
 
-              <!-- Zone 3: Language Switcher & Primary Action CTA -->
               <div class="flex items-center gap-2.5 shrink-0">
                 <div class="flex items-center bg-[#F5F5F5] rounded-xl p-1 border border-[#E5E7EB]">
                   <button type="button" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${state.lang === 'en' ? 'bg-white text-[#B91C1C] shadow-sm' : 'text-[#6B7280] hover:text-[#202124]'}">
@@ -1208,16 +1371,15 @@
               </div>
             </div>
 
-            <!-- Mobile Dropdown Menu -->
             ${state.mobileLandingMenuOpen ? `
               <div class="lg:hidden bg-white border-t border-[#E5E7EB] px-4 py-4 space-y-3 shadow-lg">
-                <div class="grid grid-cols-2 gap-2 text-sm font-semibold text-[#202124]">
-                  <button type="button" onclick="scrollToSection('about-teacher')" class="p-2.5 rounded-xl bg-[#F5F5F5] text-left">${isSi ? 'ගුරුවරයා ගැන' : 'About Teacher'}</button>
-                  <button type="button" onclick="scrollToSection('landing-courses')" class="p-2.5 rounded-xl bg-[#F5F5F5] text-left">${isSi ? 'පාඨමාලා' : 'Courses & Classes'}</button>
-                  <button type="button" onclick="scrollToSection('why-choose-us')" class="p-2.5 rounded-xl bg-[#F5F5F5] text-left">${isSi ? 'අපව තෝරාගන්නේ ඇයි' : 'Why Choose Us'}</button>
-                  <button type="button" onclick="scrollToSection('online-platform')" class="p-2.5 rounded-xl bg-[#F5F5F5] text-left">${isSi ? 'ඩිජිටල් පද්ධතිය' : 'Online Platform'}</button>
-                  <button type="button" onclick="scrollToSection('student-success')" class="p-2.5 rounded-xl bg-[#F5F5F5] text-left col-span-2">${isSi ? 'ශිෂ්‍ය සාර්ථකත්වය' : 'Student Success'}</button>
-                </div>
+                ${navLinks.length ? `
+                  <div class="grid grid-cols-2 gap-2 text-sm font-semibold text-[#202124]">
+                    ${navLinks.map(n => `
+                      <button type="button" onclick="scrollToSection('${n.id}')" class="p-2.5 rounded-xl bg-[#F5F5F5] text-left">${n.label}</button>
+                    `).join('')}
+                  </div>
+                ` : ''}
                 <button type="button" onclick="openAuthView('login')" class="w-full py-2.5 px-4 rounded-xl bg-[#B91C1C] text-white text-xs font-bold">
                   ${t('studentLoginBtn')}
                 </button>
@@ -1225,478 +1387,460 @@
             ` : ''}
           </header>
 
-          <!-- A. HERO SECTION (Dominant Pure White #FFFFFF Canvas + Strategic Red #B91C1C Accents) -->
+          <!-- A. HERO SECTION -->
           <section class="bg-white border-b border-[#E5E7EB] py-12 sm:py-16 lg:py-20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              <!-- Left Column: Persuasive Headline, Copy & Actions -->
               <div class="lg:col-span-6 space-y-6">
-                <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">
-                  ${isSi ? '2027 සහ 2028 උසස් පෙළ ගිණුම්කරණය' : 'G.C.E. A/L Accountancy · 2027 & 2028 Batches'}
-                </p>
+                ${cfg.heroEyebrow ? `
+                  <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">
+                    ${isSi && cfg.heroEyebrow === DEFAULT_LANDING_CONFIG.heroEyebrow ? '2027 සහ 2028 උසස් පෙළ ගිණුම්කරණය' : escHtml(cfg.heroEyebrow)}
+                  </p>
+                ` : ''}
 
                 <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-[#202124] leading-[1.08]">
-                  ${isSi ? 'ගිණුම්කරණය ජයගන්න. <span class="text-[#B91C1C]">ඔබේ අනාගතය ගොඩනගන්න.</span>' : 'Master Accounting. <span class="text-[#B91C1C]">Build Your Future.</span>'}
+                  ${isSi && cfg.heroTitlePrefix === DEFAULT_LANDING_CONFIG.heroTitlePrefix && cfg.heroTitleHighlight === DEFAULT_LANDING_CONFIG.heroTitleHighlight
+                    ? 'ගිණුම්කරණය ජයගන්න. <span class="text-[#B91C1C]">ඔබේ අනාගතය ගොඩනගන්න.</span>'
+                    : `${escHtml(cfg.heroTitlePrefix)} <span class="text-[#B91C1C]">${escHtml(cfg.heroTitleHighlight)}</span>`}
                 </h1>
 
                 <p class="text-base sm:text-lg text-[#6B7280] leading-relaxed max-w-xl">
-                  ${isSi
+                  ${isSi && cfg.heroSubtitle === DEFAULT_LANDING_CONFIG.heroSubtitle
                     ? 'Ishan Chamara ගුරුතුමාගේ ක්‍රමවත් න්‍යාය පාඩම්, කාල සීමිත මාර්ගගත MCQ විභාග සහ PDF ප්‍රශ්න පත්‍ර පුහුණුව සමඟ උසස් පෙළ ගිණුම්කරණය විශ්වාසයෙන් යුතුව ප්‍රගුණ කරන්න.'
-                    : 'Learn Advanced Level Accountancy with clarity and exam precision under Ishan Chamara. Combine structured conceptual lessons with timed online MCQ and PDF examinations built for consistent academic excellence.'}
+                    : escHtml(cfg.heroSubtitle)}
                 </p>
 
-                <!-- Primary CTA Pair -->
                 <div class="flex flex-wrap items-center gap-3.5 pt-1">
-                  <button type="button" onclick="scrollToSection('landing-courses')" class="px-6 py-3.5 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white font-bold text-sm inline-flex items-center gap-2 transition">
-                    <span>${isSi ? 'පාඨමාලා බලන්න' : 'Explore Courses'}</span>
-                    <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
-                  </button>
+                  ${cfg.showCoursesSection && visibleCourses.length ? `
+                    <button type="button" onclick="scrollToSection('landing-courses')" class="px-6 py-3.5 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white font-bold text-sm inline-flex items-center gap-2 transition">
+                      <span>${isSi ? 'පාඨමාලා බලන්න' : 'Explore Courses'}</span>
+                      <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+                    </button>
+                  ` : ''}
                   <button type="button" onclick="openAuthView('login')" class="px-6 py-3.5 rounded-xl bg-white hover:bg-[#F5F5F5] text-[#202124] border border-[#E5E7EB] hover:border-[#202124] font-bold text-sm inline-flex items-center gap-2 transition">
                     <i data-lucide="log-in" class="w-4 h-4 text-[#B91C1C]"></i>
                     <span>${t('studentLoginBtn')}</span>
                   </button>
                 </div>
 
-                <!-- Concise Live Portal Strip -->
-                <div class="pt-6 mt-2 border-t border-[#E5E7EB] grid grid-cols-3 gap-4 max-w-lg">
-                  <div>
-                    <div class="text-2xl font-extrabold text-[#202124] tabular-nums">${publishedPapers.length}</div>
-                    <div class="text-xs font-medium text-[#6B7280] mt-0.5">${isSi ? 'ප්‍රශ්න පත්‍ර' : 'Exam Papers'}</div>
+                ${cfg.showHeroStats ? `
+                  <div class="pt-6 mt-2 border-t border-[#E5E7EB] grid grid-cols-3 gap-4 max-w-lg">
+                    <div>
+                      <div class="text-2xl font-extrabold text-[#202124] tabular-nums">${publishedPapers.length}</div>
+                      <div class="text-xs font-medium text-[#6B7280] mt-0.5">${isSi ? 'ප්‍රශ්න පත්‍ර' : 'Exam Papers'}</div>
+                    </div>
+                    <div class="border-l border-[#E5E7EB] pl-4">
+                      <div class="text-2xl font-extrabold text-[#B91C1C] tabular-nums">${students.length}</div>
+                      <div class="text-xs font-medium text-[#6B7280] mt-0.5">${isSi ? 'ලියාපදිංචි සිසුන්' : 'Enrolled Students'}</div>
+                    </div>
+                    <div class="border-l border-[#E5E7EB] pl-4">
+                      <div class="text-2xl font-extrabold text-[#202124] tabular-nums">${results.length}</div>
+                      <div class="text-xs font-medium text-[#6B7280] mt-0.5">${isSi ? 'ඇගයූ පිළිතුරු' : 'Graded Attempts'}</div>
+                    </div>
                   </div>
-                  <div class="border-l border-[#E5E7EB] pl-4">
-                    <div class="text-2xl font-extrabold text-[#B91C1C] tabular-nums">${students.length}</div>
-                    <div class="text-xs font-medium text-[#6B7280] mt-0.5">${isSi ? 'ලියාපදිංචි සිසුන්' : 'Enrolled Students'}</div>
-                  </div>
-                  <div class="border-l border-[#E5E7EB] pl-4">
-                    <div class="text-2xl font-extrabold text-[#202124] tabular-nums">${results.length}</div>
-                    <div class="text-xs font-medium text-[#6B7280] mt-0.5">${isSi ? 'ඇගයූ පිළිතුරු' : 'Graded Attempts'}</div>
-                  </div>
-                </div>
+                ` : ''}
               </div>
 
-              <!-- Right Column: Teacher Portrait + Accounting Visual Card -->
               <div class="lg:col-span-6">
-                <div class="grid sm:grid-cols-12 gap-4 items-end">
-                  <!-- Teacher Portrait Frame -->
-                  <div class="sm:col-span-7">
+                <div class="grid ${cfg.showHeroSideCards ? 'sm:grid-cols-12' : ''} gap-4 items-end">
+                  <div class="${cfg.showHeroSideCards ? 'sm:col-span-7' : 'max-w-md mx-auto w-full'}">
                     <div class="teacher-portrait-frame">
-                      <img src="${TEACHER_PHOTO_SRC}" alt="Ishan Chamara — Accountancy Teacher" class="h-[360px] sm:h-[400px]" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+                      <img src="${TEACHER_PHOTO_SRC}" alt="${escHtml(cfg.teacherName || 'Ishan Chamara')} — Accountancy Teacher" class="h-[360px] sm:h-[400px]" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
                       <div class="hidden h-[360px] sm:h-[400px] rounded-[14px] bg-[#F5F5F5] flex flex-col items-center justify-center text-center p-6">
                         <div class="w-16 h-16 rounded-2xl bg-[#B91C1C] text-white font-extrabold text-xl flex items-center justify-center mb-3">IC</div>
-                        <div class="font-extrabold text-[#202124]">Ishan Chamara</div>
+                        <div class="font-extrabold text-[#202124]">${escHtml(cfg.teacherName || 'Ishan Chamara')}</div>
                         <div class="text-xs text-[#6B7280] mt-1">Accountancy Educator</div>
                       </div>
                       <div class="mt-3 px-2 pb-1 flex items-center justify-between gap-2">
                         <div>
-                          <div class="text-sm font-extrabold text-[#202124]">Ishan Chamara</div>
-                          <div class="text-xs text-[#6B7280]">BSc (Mgt) — USJP · ICASL Part Qualified</div>
+                          <div class="text-sm font-extrabold text-[#202124]">${escHtml(cfg.teacherName || 'Ishan Chamara')}</div>
+                          ${cfg.heroTeacherSubtext ? `<div class="text-xs text-[#6B7280]">${escHtml(cfg.heroTeacherSubtext)}</div>` : ''}
                         </div>
-                        <span class="px-2.5 py-1 rounded-lg bg-[#FEF2F2] text-[#B91C1C] text-[11px] font-bold">Accounting</span>
+                        ${cfg.heroTeacherBadge ? `<span class="px-2.5 py-1 rounded-lg bg-[#FEF2F2] text-[#B91C1C] text-[11px] font-bold">${escHtml(cfg.heroTeacherBadge)}</span>` : ''}
                       </div>
                     </div>
                   </div>
 
-                  <!-- Modern Accountancy Visual Companion -->
-                  <div class="sm:col-span-5 space-y-4">
-                    <!-- Trial Balance / Equation Visual -->
-                    <div class="bg-[#F5F5F5] border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
-                      <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">Accounting Ledger</span>
-                        <i data-lucide="scale" class="w-4 h-4 text-[#B91C1C]"></i>
-                      </div>
-                      <div class="bg-white border border-[#E5E7EB] rounded-xl p-3 space-y-2 text-xs">
-                        <div class="flex justify-between font-bold text-[#202124] border-b border-[#E5E7EB] pb-1.5">
-                          <span>Dr / Cr Balance</span>
-                          <span class="text-[#B91C1C] font-mono">BALANCED</span>
+                  ${cfg.showHeroSideCards ? `
+                    <div class="sm:col-span-5 space-y-4">
+                      <div class="bg-[#F5F5F5] border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                          <span class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">Accounting Ledger</span>
+                          <i data-lucide="scale" class="w-4 h-4 text-[#B91C1C]"></i>
                         </div>
-                        <div class="flex justify-between text-[#6B7280] font-mono tabular-nums">
-                          <span>Assets</span>
-                          <span class="text-[#202124] font-semibold">Equity + Liabilities</span>
+                        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3 space-y-2 text-xs">
+                          <div class="flex justify-between font-bold text-[#202124] border-b border-[#E5E7EB] pb-1.5">
+                            <span>Dr / Cr Balance</span>
+                            <span class="text-[#B91C1C] font-mono">BALANCED</span>
+                          </div>
+                          <div class="flex justify-between text-[#6B7280] font-mono tabular-nums">
+                            <span>Assets</span>
+                            <span class="text-[#202124] font-semibold">Equity + Liabilities</span>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-
-                    <!-- Exam Mode Card -->
-                    <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3 shadow-sm">
-                      <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#202124]">Online Exam Portal</span>
-                        <span class="font-mono text-[11px] font-bold text-[#B91C1C]">MCQ + PDF</span>
-                      </div>
-                      <p class="text-xs text-[#6B7280] leading-relaxed">
-                        Timed assessments, automatic grading, and batch progress insights built for 200+ concurrent students.
-                      </p>
-                      <button type="button" onclick="openAuthView('login')" class="w-full py-2.5 px-3 rounded-xl bg-[#202124] hover:bg-[#B91C1C] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                        <span>Open Student Portal</span>
-                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- B. ABOUT THE TEACHER (Soft Grey #F5F5F5 Band) -->
-          <section id="about-teacher" class="bg-[#F5F5F5] border-b border-[#E5E7EB] py-16 sm:py-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-              <div class="lg:col-span-4 space-y-4">
-                <div class="teacher-portrait-frame max-w-sm mx-auto lg:mx-0">
-                  <img src="${TEACHER_PHOTO_SRC}" alt="Ishan Chamara — Accountancy Teacher Portrait" class="h-[340px]" loading="lazy" />
-                </div>
-                <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 flex items-center justify-between max-w-sm mx-auto lg:mx-0">
-                  <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Direct Inquiry</div>
-                    <div class="text-sm font-extrabold text-[#202124] font-mono mt-0.5">075 0917 954</div>
-                  </div>
-                  <a href="tel:0750917954" class="px-3.5 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
-                    <i data-lucide="phone" class="w-3.5 h-3.5"></i> Call
-                  </a>
-                </div>
-              </div>
-
-              <div class="lg:col-span-8 space-y-6">
-                <div>
-                  <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">About The Teacher</p>
-                  <h2 class="text-3xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
-                    Ishan Chamara
-                  </h2>
-                  <p class="text-base font-bold text-[#B91C1C] mt-1">
-                    Accountancy Educator · 2027 &amp; 2028 G.C.E. A/L
-                  </p>
-                </div>
-
-                <p class="text-base text-[#6B7280] leading-relaxed max-w-3xl">
-                  Dedicated to building genuine conceptual mastery in Advanced Level Accounting. Lessons combine clear theory foundations, systematic worked examples, and disciplined online examination practice so students walk into the examination hall prepared and confident.
-                </p>
-
-                <!-- Verified Credentials & Editable Placeholders -->
-                <div class="grid sm:grid-cols-2 gap-4">
-                  <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 flex items-start gap-3.5">
-                    <div class="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center shrink-0">
-                      <i data-lucide="graduation-cap" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                      <div class="text-xs font-bold uppercase tracking-wider text-[#6B7280]">Educational Qualifications</div>
-                      <div class="text-sm font-extrabold text-[#202124] mt-1">BSc (Mgt) — USJP</div>
-                      <div class="text-xs text-[#6B7280] mt-1">ICASL Part Qualified · [Editable: Add further degrees or honours]</div>
-                    </div>
-                  </div>
-
-                  <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 flex items-start gap-3.5">
-                    <div class="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center shrink-0">
-                      <i data-lucide="briefcase-business" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                      <div class="text-xs font-bold uppercase tracking-wider text-[#6B7280]">Professional Experience</div>
-                      <div class="text-sm font-extrabold text-[#202124] mt-1">Executive Officer at a reputed company</div>
-                      <div class="text-xs text-[#6B7280] mt-1">[Editable: Add years of teaching &amp; industry background]</div>
-                    </div>
-                  </div>
-
-                  <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 flex items-start gap-3.5">
-                    <div class="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center shrink-0">
-                      <i data-lucide="compass" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                      <div class="text-xs font-bold uppercase tracking-wider text-[#6B7280]">Teaching Philosophy</div>
-                      <div class="text-sm font-bold text-[#202124] mt-1">Concept-First Double Entry &amp; Exam Discipline</div>
-                      <div class="text-xs text-[#6B7280] mt-1">[Editable Placeholder: Customize with teacher's own philosophy statement]</div>
-                    </div>
-                  </div>
-
-                  <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 flex items-start gap-3.5">
-                    <div class="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center shrink-0">
-                      <i data-lucide="award" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                      <div class="text-xs font-bold uppercase tracking-wider text-[#6B7280]">Achievements</div>
-                      <div class="text-sm font-bold text-[#202124] mt-1">[Editable Achievements Placeholder]</div>
-                      <div class="text-xs text-[#6B7280] mt-1">Add verified A/L pass rates, district rankings, or teaching awards here.</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- C. COURSES & CLASSES (Pure White #FFFFFF Band) -->
-          <section id="landing-courses" class="bg-white border-b border-[#E5E7EB] py-16 sm:py-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-                <div class="max-w-2xl">
-                  <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">Courses &amp; Classes</p>
-                  <h2 class="text-3xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
-                    Accountancy Programmes Built for Exam Mastery
-                  </h2>
-                </div>
-                <p class="text-sm text-[#6B7280] max-w-md">
-                  Select a batch to review syllabus coverage, digital MCQ/PDF exam structure, and enrollment details. Additional subject slots are editable placeholders.
-                </p>
-              </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                ${ACADEMY_COURSES.map(course => `
-                  <article class="bg-white border ${course.isPlaceholder ? 'border-dashed border-[#D1D5DB]' : 'border-[#E5E7EB] hover:border-[#B91C1C]'} rounded-2xl p-6 flex flex-col justify-between transition">
-                    <div>
-                      <div class="flex items-center justify-between gap-3 mb-5">
-                        <div class="w-11 h-11 rounded-xl ${course.isPlaceholder ? 'bg-[#F5F5F5] text-[#6B7280]' : 'bg-[#FEF2F2] text-[#B91C1C]'} flex items-center justify-center shrink-0">
-                          <i data-lucide="${course.icon}" class="w-5 h-5"></i>
-                        </div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider ${course.isPlaceholder ? 'text-[#6B7280]' : 'text-[#B91C1C]'}">
-                          ${escHtml(course.badge)}
-                        </span>
                       </div>
 
-                      <h3 class="text-lg font-extrabold text-[#202124]">${escHtml(course.title)}</h3>
-                      <p class="text-sm text-[#6B7280] leading-relaxed mt-2.5">${escHtml(course.shortDesc)}</p>
-                    </div>
-
-                    <div class="pt-5 mt-6 border-t border-[#E5E7EB] flex items-center justify-between gap-3">
-                      <span class="text-xs font-semibold text-[#6B7280]">${escHtml(course.statusLabel)}</span>
-                      <button type="button" onclick="openCourseModal('${course.id}')" class="px-4 py-2 rounded-xl ${course.isPlaceholder ? 'bg-[#F5F5F5] hover:bg-[#E5E7EB] text-[#202124]' : 'bg-[#B91C1C] hover:bg-[#E53935] text-white'} text-xs font-bold inline-flex items-center gap-1.5 transition">
-                        <span>Explore Course</span>
-                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                      </button>
-                    </div>
-                  </article>
-                `).join('')}
-              </div>
-            </div>
-          </section>
-
-          <!-- D. WHY CHOOSE US (Soft Grey #F5F5F5 Band) -->
-          <section id="why-choose-us" class="bg-[#F5F5F5] border-b border-[#E5E7EB] py-16 sm:py-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div class="max-w-2xl mb-12">
-                <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">Why Choose Us</p>
-                <h2 class="text-3xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
-                  Structured Teaching Backed by Modern Assessment Tools
-                </h2>
-                <p class="text-sm sm:text-base text-[#6B7280] mt-3 leading-relaxed">
-                  Every lesson and online assessment is engineered to replace guesswork with clarity, accuracy, and consistent revision.
-                </p>
-              </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                ${[
-                  { num: '01', icon: 'lightbulb', title: 'Concept-Based Learning', desc: 'Understand the accounting logic behind double-entry adjustments, standards, and financial reporting instead of memorizing steps.' },
-                  { num: '02', icon: 'target', title: 'Exam-Oriented Teaching', desc: 'Structured focus on A/L marking schemes, Part I MCQ speed, and high-accuracy Part II financial statement formats.' },
-                  { num: '03', icon: 'folder-kanban', title: 'Structured Learning Materials', desc: 'Organized unit notes, worked adjustments, and past-paper revision packs designed for step-by-step mastery.' },
-                  { num: '04', icon: 'laptop', title: 'Online Examination System', desc: 'Attempt timed MCQ and PDF examinations securely from desktop or mobile with automated checkpoint saving.' },
-                  { num: '05', icon: 'bar-chart-3', title: 'Student Performance Tracking', desc: 'Instant grading, reviewable answer explanations, and cumulative result history to spot weak areas early.' },
-                  { num: '06', icon: 'shield-check', title: 'Modern Learning Environment', desc: 'Clean bilingual English and Sinhala interface with dedicated Student and Teacher portals built for high reliability.' }
-                ].map(item => `
-                  <div class="bg-white border border-[#E5E7EB] rounded-2xl p-6 space-y-4">
-                    <div class="flex items-center justify-between">
-                      <div class="w-11 h-11 rounded-xl bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center">
-                        <i data-lucide="${item.icon}" class="w-5 h-5"></i>
-                      </div>
-                      <span class="font-mono text-xs font-bold text-[#6B7280]">${item.num}</span>
-                    </div>
-                    <div>
-                      <h3 class="text-lg font-extrabold text-[#202124]">${item.title}</h3>
-                      <p class="text-sm text-[#6B7280] leading-relaxed mt-2">${item.desc}</p>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          </section>
-
-          <!-- E. ONLINE LEARNING PLATFORM SHOWCASE (Pure White #FFFFFF Band) -->
-          <section id="online-platform" class="bg-white border-b border-[#E5E7EB] py-16 sm:py-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-              <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div class="max-w-2xl">
-                  <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">Online Learning Platform</p>
-                  <h2 class="text-3xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
-                    Your Digital Accountancy Examination Hub
-                  </h2>
-                </div>
-                <p class="text-sm text-[#6B7280] max-w-md">
-                  Inspect the live student examination tools built directly into this platform before signing in.
-                </p>
-              </div>
-
-              <!-- Interactive Platform Feature Switcher -->
-              <div class="grid lg:grid-cols-12 gap-8 items-start">
-                <div class="lg:col-span-5 space-y-3">
-                  ${[
-                    { id: 'mcq', icon: 'timer', title: 'Online MCQ Examinations', desc: 'Live countdown timer, question navigator, review flags, and instant auto-grading.' },
-                    { id: 'pdf', icon: 'file-text', title: 'PDF-Based Examinations', desc: 'On-screen structured accounting papers with secure PDF answer sheet submission.' },
-                    { id: 'history', icon: 'history', title: 'Past Paper Practice & History', desc: 'Organized paper archive, past paper drills, and printable official report cards.' },
-                    { id: 'analytics', icon: 'line-chart', title: 'Student Dashboard & Performance Analysis', desc: 'Personal accuracy trends, score distribution, and batch exam readiness.' }
-                  ].map(tab => {
-                    const isActive = activeTab === tab.id;
-                    return `
-                      <button type="button" data-platform-tab="${tab.id}" onclick="setPlatformPreviewTab('${tab.id}')" class="w-full text-left p-4 rounded-xl border ${isActive ? 'border-[#B91C1C] bg-[#FEF2F2]' : 'border-[#E5E7EB] bg-white hover:border-[#FECACA]'} transition flex items-start gap-3">
-                        <div class="w-9 h-9 rounded-lg ${isActive ? 'bg-[#B91C1C] text-white' : 'bg-[#F5F5F5] text-[#B91C1C]'} flex items-center justify-center shrink-0 mt-0.5">
-                          <i data-lucide="${tab.icon}" class="w-4 h-4"></i>
+                      <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3 shadow-sm">
+                        <div class="flex items-center justify-between">
+                          <span class="text-[11px] font-bold uppercase tracking-wider text-[#202124]">Online Exam Portal</span>
+                          <span class="font-mono text-[11px] font-bold text-[#B91C1C]">MCQ + PDF</span>
                         </div>
-                        <div>
-                          <div class="text-sm font-extrabold text-[#202124]">${tab.title}</div>
-                          <div class="text-xs text-[#6B7280] mt-1 leading-relaxed">${tab.desc}</div>
-                        </div>
-                      </button>
-                    `;
-                  })}
-                </div>
-
-                <div id="platform-preview-stage" class="lg:col-span-7">
-                  ${renderPlatformPreviewStage(activeTab)}
-                </div>
-              </div>
-
-              <!-- Dual Portal Access Cards (Student & Teacher/Admin) -->
-              <div class="grid md:grid-cols-2 gap-6 pt-4">
-                <div class="bg-[#F5F5F5] border border-[#E5E7EB] rounded-2xl p-7 flex flex-col justify-between gap-6">
-                  <div>
-                    <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#B91C1C]">
-                      <i data-lucide="graduation-cap" class="w-4 h-4"></i> For Enrolled Students
-                    </div>
-                    <h3 class="text-xl font-extrabold text-[#202124] mt-2">${t('studentPortalTitle')}</h3>
-                    <p class="text-sm text-[#6B7280] mt-2 leading-relaxed">${t('studentPortalDesc')}</p>
-                    <ul class="mt-4 space-y-2 text-xs font-medium text-[#202124]">
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#B91C1C]"></i> ${t('studentCheck1')}</li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#B91C1C]"></i> ${t('studentCheck2')}</li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#B91C1C]"></i> ${t('studentCheck3')}</li>
-                    </ul>
-                  </div>
-                  <button type="button" onclick="openAuthView('login')" class="w-full py-3 px-5 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white font-bold text-xs flex items-center justify-center gap-2 transition">
-                    <span>${t('launchStudentDemo')}</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                  </button>
-                </div>
-
-                <div class="bg-[#202124] text-white rounded-2xl p-7 flex flex-col justify-between gap-6">
-                  <div>
-                    <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#FCA5A5]">
-                      <i data-lucide="shield-check" class="w-4 h-4"></i> For Teacher &amp; Admin
-                    </div>
-                    <h3 class="text-xl font-extrabold text-white mt-2">${t('adminPortalTitle')}</h3>
-                    <p class="text-sm text-[#D1D5DB] mt-2 leading-relaxed">${t('adminPortalDesc')}</p>
-                    <ul class="mt-4 space-y-2 text-xs font-medium text-[#E5E7EB]">
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#E53935]"></i> ${t('adminCheck1')}</li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#E53935]"></i> ${t('adminCheck2')}</li>
-                      <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#E53935]"></i> ${t('adminCheck4')}</li>
-                    </ul>
-                  </div>
-                  <button type="button" onclick="openAuthView('login')" class="w-full py-3 px-5 rounded-xl bg-white hover:bg-[#FEF2F2] text-[#202124] font-bold text-xs flex items-center justify-center gap-2 transition">
-                    <span>${t('launchAdminDemo')}</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4 text-[#B91C1C]"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- F. STUDENT SUCCESS (Soft Grey #F5F5F5 Band — Live DB Counters + Strictly Editable Placeholders) -->
-          <section id="student-success" class="bg-[#F5F5F5] border-b border-[#E5E7EB] py-16 sm:py-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-              <div class="max-w-2xl">
-                <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">Student Success</p>
-                <h2 class="text-3xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
-                  Measurable Practice &amp; Examination Readiness
-                </h2>
-                <p class="text-sm sm:text-base text-[#6B7280] mt-3 leading-relaxed">
-                  Live examination portal activity paired with editable milestone and testimonial placeholders ready for your verified academic records.
-                </p>
-              </div>
-
-              <!-- Live Platform Activity Cards (Real DB counts from public_stats) -->
-              <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5">
-                  <div class="text-xs font-semibold text-[#6B7280]">Published Exam Papers</div>
-                  <div class="text-3xl font-extrabold text-[#202124] font-mono tabular-nums mt-2">${publishedPapers.length}</div>
-                </div>
-                <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5">
-                  <div class="text-xs font-semibold text-[#6B7280]">Enrolled Students</div>
-                  <div class="text-3xl font-extrabold text-[#B91C1C] font-mono tabular-nums mt-2">${students.length}</div>
-                </div>
-                <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5">
-                  <div class="text-xs font-semibold text-[#6B7280]">Graded Submissions</div>
-                  <div class="text-3xl font-extrabold text-[#202124] font-mono tabular-nums mt-2">${results.length}</div>
-                </div>
-                <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5">
-                  <div class="text-xs font-semibold text-[#6B7280]">Automated MCQ Grading</div>
-                  <div class="text-3xl font-extrabold text-[#B91C1C] font-mono tabular-nums mt-2">100%</div>
-                </div>
-              </div>
-
-              <!-- Academic Milestones (Editable Placeholders Only) -->
-              <div class="grid md:grid-cols-3 gap-6">
-                ${[
-                  { label: 'Milestone 01 · Editable Placeholder', title: '[Add District / Island Rank Highlight]', desc: 'Replace with verified A/L examination rank or distinction summary once published.' },
-                  { label: 'Milestone 02 · Editable Placeholder', title: '[Add Batch Pass Rate Highlight]', desc: 'Replace with verified batch A/B/C grade pass rate percentage and examination year.' },
-                  { label: 'Milestone 03 · Editable Placeholder', title: '[Add Top Scorer Recognition]', desc: 'Replace with verified Accounting subject achievement or university entrance milestone.' }
-                ].map(m => `
-                  <div class="bg-white border border-dashed border-[#D1D5DB] rounded-2xl p-6">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">${m.label}</div>
-                    <h3 class="text-base font-extrabold text-[#202124] mt-2">${m.title}</h3>
-                    <p class="text-xs text-[#6B7280] leading-relaxed mt-2">${m.desc}</p>
-                  </div>
-                `).join('')}
-              </div>
-
-              <!-- Student Testimonials (Strictly Editable Placeholders — Zero Fabricated Quotes) -->
-              <div>
-                <div class="flex items-center justify-between mb-5">
-                  <h3 class="text-lg font-extrabold text-[#202124]">Student Testimonials</h3>
-                  <span class="text-xs font-semibold text-[#6B7280]">Editable verified quote slots</span>
-                </div>
-                <div class="grid md:grid-cols-3 gap-6">
-                  ${[1, 2, 3].map(idx => `
-                    <div class="bg-white border border-[#E5E7EB] rounded-2xl p-6 flex flex-col justify-between space-y-5">
-                      <div>
-                        <i data-lucide="quote" class="w-5 h-5 text-[#B91C1C] mb-3"></i>
-                        <p class="text-sm text-[#6B7280] leading-relaxed italic">
-                          "[Editable Testimonial 0${idx}: Add a genuine, verified quote from a past or current student about how lessons and online MCQ exams improved their Accounting understanding.]"
+                        <p class="text-xs text-[#6B7280] leading-relaxed">
+                          Timed assessments, automatic grading, and batch progress insights built for 200+ concurrent students.
                         </p>
+                        <button type="button" onclick="openAuthView('login')" class="w-full py-2.5 px-3 rounded-xl bg-[#202124] hover:bg-[#B91C1C] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                          <span>Open Student Portal</span>
+                          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
                       </div>
-                      <div class="pt-4 border-t border-[#E5E7EB] flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-[#F5F5F5] border border-[#E5E7EB] text-[#B91C1C] font-bold text-xs flex items-center justify-center shrink-0">
-                          0${idx}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- B. ABOUT THE TEACHER -->
+          ${cfg.showAboutSection ? `
+            <section id="about-teacher" class="bg-[#F5F5F5] border-b border-[#E5E7EB] py-16 sm:py-20">
+              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+                <div class="lg:col-span-4 space-y-4">
+                  <div class="teacher-portrait-frame max-w-sm mx-auto lg:mx-0">
+                    <img src="${TEACHER_PHOTO_SRC}" alt="${escHtml(cfg.teacherName)} — Accountancy Teacher Portrait" class="h-[340px]" loading="lazy" />
+                  </div>
+                  ${cfg.showTeacherPhone && phoneDisplay ? `
+                    <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 flex items-center justify-between max-w-sm mx-auto lg:mx-0">
+                      <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Direct Inquiry</div>
+                        <div class="text-sm font-extrabold text-[#202124] font-mono mt-0.5">${escHtml(phoneDisplay)}</div>
+                      </div>
+                      <a href="${telHref}" class="px-3.5 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+                        <i data-lucide="phone" class="w-3.5 h-3.5"></i> Call
+                      </a>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div class="lg:col-span-8 space-y-6">
+                  <div>
+                    <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">About The Teacher</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
+                      ${escHtml(cfg.teacherName)}
+                    </h2>
+                    ${cfg.teacherSubtitle ? `
+                      <p class="text-base font-bold text-[#B91C1C] mt-1">
+                        ${escHtml(cfg.teacherSubtitle)}
+                      </p>
+                    ` : ''}
+                  </div>
+
+                  ${cfg.teacherBio ? `
+                    <p class="text-base text-[#6B7280] leading-relaxed max-w-3xl">
+                      ${escHtml(cfg.teacherBio)}
+                    </p>
+                  ` : ''}
+
+                  ${visibleTeacherCards.length ? `
+                    <div class="grid sm:grid-cols-2 gap-4">
+                      ${visibleTeacherCards.map(card => `
+                        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 flex items-start gap-3.5">
+                          <div class="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center shrink-0">
+                            <i data-lucide="${escHtml(card.icon || 'award')}" class="w-5 h-5"></i>
+                          </div>
+                          <div>
+                            ${card.label ? `<div class="text-xs font-bold uppercase tracking-wider text-[#6B7280]">${escHtml(card.label)}</div>` : ''}
+                            ${card.title ? `<div class="text-sm font-extrabold text-[#202124] mt-1">${escHtml(card.title)}</div>` : ''}
+                            ${card.detail ? `<div class="text-xs text-[#6B7280] mt-1">${escHtml(card.detail)}</div>` : ''}
+                          </div>
                         </div>
-                        <div>
-                          <div class="text-xs font-extrabold text-[#202124]">[Student Name Placeholder]</div>
-                          <div class="text-[11px] text-[#6B7280]">[Exam Year / District Placeholder]</div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- C. COURSES & CLASSES -->
+          ${cfg.showCoursesSection && visibleCourses.length ? `
+            <section id="landing-courses" class="bg-white border-b border-[#E5E7EB] py-16 sm:py-20">
+              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+                  <div class="max-w-2xl">
+                    <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">Courses &amp; Classes</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
+                      ${escHtml(cfg.coursesHeading)}
+                    </h2>
+                  </div>
+                  ${cfg.coursesSubtitle ? `
+                    <p class="text-sm text-[#6B7280] max-w-md">${escHtml(cfg.coursesSubtitle)}</p>
+                  ` : ''}
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  ${visibleCourses.map(course => `
+                    <article class="bg-white border border-[#E5E7EB] hover:border-[#B91C1C] rounded-2xl p-6 flex flex-col justify-between transition">
+                      <div>
+                        <div class="flex items-center justify-between gap-3 mb-5">
+                          <div class="w-11 h-11 rounded-xl bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center shrink-0">
+                            <i data-lucide="${escHtml(course.icon || 'book-open-check')}" class="w-5 h-5"></i>
+                          </div>
+                          ${course.badge ? `
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">
+                              ${escHtml(course.badge)}
+                            </span>
+                          ` : ''}
                         </div>
+
+                        <h3 class="text-lg font-extrabold text-[#202124]">${escHtml(course.title)}</h3>
+                        <p class="text-sm text-[#6B7280] leading-relaxed mt-2.5">${escHtml(course.shortDesc)}</p>
+                      </div>
+
+                      <div class="pt-5 mt-6 border-t border-[#E5E7EB] flex items-center justify-between gap-3">
+                        <span class="text-xs font-semibold text-[#6B7280]">${escHtml(course.statusLabel || '')}</span>
+                        <button type="button" onclick="openCourseModal('${escHtml(course.id)}')" class="px-4 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+                          <span>Explore Course</span>
+                          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
+                    </article>
+                  `).join('')}
+                </div>
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- D. WHY CHOOSE US -->
+          ${cfg.showWhyUsSection && visibleWhyItems.length ? `
+            <section id="why-choose-us" class="bg-[#F5F5F5] border-b border-[#E5E7EB] py-16 sm:py-20">
+              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-2xl mb-12">
+                  <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">Why Choose Us</p>
+                  <h2 class="text-3xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
+                    ${escHtml(cfg.whyUsHeading)}
+                  </h2>
+                  ${cfg.whyUsSubtitle ? `
+                    <p class="text-sm sm:text-base text-[#6B7280] mt-3 leading-relaxed">${escHtml(cfg.whyUsSubtitle)}</p>
+                  ` : ''}
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  ${visibleWhyItems.map((item, idx) => `
+                    <div class="bg-white border border-[#E5E7EB] rounded-2xl p-6 space-y-4">
+                      <div class="flex items-center justify-between">
+                        <div class="w-11 h-11 rounded-xl bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center">
+                          <i data-lucide="${escHtml(item.icon || 'check-circle-2')}" class="w-5 h-5"></i>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-[#6B7280]">${String(idx + 1).padStart(2, '0')}</span>
+                      </div>
+                      <div>
+                        <h3 class="text-lg font-extrabold text-[#202124]">${escHtml(item.title)}</h3>
+                        <p class="text-sm text-[#6B7280] leading-relaxed mt-2">${escHtml(item.desc)}</p>
                       </div>
                     </div>
                   `).join('')}
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
+          ` : ''}
 
-          <!-- G. CALL TO ACTION SECTION (Strategic Primary Red #B91C1C Accent Band) -->
-          <section class="bg-[#B91C1C] text-white py-16 sm:py-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-              <div class="max-w-2xl space-y-3">
-                <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#FEE2E2]">Ishan Chamara Accounting Academy</p>
-                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-                  Your Accounting Journey Starts Here.
-                </h2>
-                <p class="text-sm sm:text-base text-[#FEE2E2] leading-relaxed">
-                  Join structured 2027 &amp; 2028 A/L Accountancy classes or sign in to attempt your scheduled online MCQ and PDF examinations.
-                </p>
-              </div>
-              <div class="flex flex-wrap items-center gap-3.5 shrink-0">
-                <button type="button" onclick="openEnrollmentModal()" class="px-6 py-3.5 rounded-xl bg-white hover:bg-[#FEF2F2] text-[#B91C1C] font-extrabold text-sm inline-flex items-center gap-2 transition">
-                  <i data-lucide="user-plus" class="w-4 h-4"></i>
-                  <span>Join Our Classes</span>
-                </button>
-                <button type="button" onclick="openAuthView('login')" class="px-6 py-3.5 rounded-xl bg-[#202124] hover:bg-black text-white font-bold text-sm inline-flex items-center gap-2 transition">
-                  <span>Access Student Portal</span>
-                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
-          </section>
+          <!-- E. ONLINE LEARNING PLATFORM SHOWCASE -->
+          ${cfg.showPlatformSection ? `
+            <section id="online-platform" class="bg-white border-b border-[#E5E7EB] py-16 sm:py-20">
+              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                  <div class="max-w-2xl">
+                    <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">Online Learning Platform</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
+                      Your Digital Accountancy Examination Hub
+                    </h2>
+                  </div>
+                  <p class="text-sm text-[#6B7280] max-w-md">
+                    Inspect the live student examination tools built directly into this platform before signing in.
+                  </p>
+                </div>
 
-          <!-- H. FOOTER (Clean White #FFFFFF + Light Border #E5E7EB) -->
+                <div class="grid lg:grid-cols-12 gap-8 items-start">
+                  <div class="lg:col-span-5 space-y-3">
+                    ${[
+                      { id: 'mcq', icon: 'timer', title: 'Online MCQ Examinations', desc: 'Live countdown timer, question navigator, review flags, and instant auto-grading.' },
+                      { id: 'pdf', icon: 'file-text', title: 'PDF-Based Examinations', desc: 'On-screen structured accounting papers with secure PDF answer sheet submission.' },
+                      { id: 'history', icon: 'history', title: 'Past Paper Practice & History', desc: 'Organized paper archive, past paper drills, and printable official report cards.' },
+                      { id: 'analytics', icon: 'line-chart', title: 'Student Dashboard & Performance Analysis', desc: 'Personal accuracy trends, score distribution, and batch exam readiness.' }
+                    ].map(tab => {
+                      const isActive = activeTab === tab.id;
+                      return `
+                        <button type="button" data-platform-tab="${tab.id}" onclick="setPlatformPreviewTab('${tab.id}')" class="w-full text-left p-4 rounded-xl border ${isActive ? 'border-[#B91C1C] bg-[#FEF2F2]' : 'border-[#E5E7EB] bg-white hover:border-[#FECACA]'} transition flex items-start gap-3">
+                          <div class="w-9 h-9 rounded-lg ${isActive ? 'bg-[#B91C1C] text-white' : 'bg-[#F5F5F5] text-[#B91C1C]'} flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="${tab.icon}" class="w-4 h-4"></i>
+                          </div>
+                          <div>
+                            <div class="text-sm font-extrabold text-[#202124]">${tab.title}</div>
+                            <div class="text-xs text-[#6B7280] mt-1 leading-relaxed">${tab.desc}</div>
+                          </div>
+                        </button>
+                      `;
+                    })}
+                  </div>
+
+                  <div id="platform-preview-stage" class="lg:col-span-7">
+                    ${renderPlatformPreviewStage(activeTab)}
+                  </div>
+                </div>
+
+                ${cfg.showPortalCards ? `
+                  <div class="grid md:grid-cols-2 gap-6 pt-4">
+                    <div class="bg-[#F5F5F5] border border-[#E5E7EB] rounded-2xl p-7 flex flex-col justify-between gap-6">
+                      <div>
+                        <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#B91C1C]">
+                          <i data-lucide="graduation-cap" class="w-4 h-4"></i> For Enrolled Students
+                        </div>
+                        <h3 class="text-xl font-extrabold text-[#202124] mt-2">${t('studentPortalTitle')}</h3>
+                        <p class="text-sm text-[#6B7280] mt-2 leading-relaxed">${t('studentPortalDesc')}</p>
+                        <ul class="mt-4 space-y-2 text-xs font-medium text-[#202124]">
+                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#B91C1C]"></i> ${t('studentCheck1')}</li>
+                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#B91C1C]"></i> ${t('studentCheck2')}</li>
+                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#B91C1C]"></i> ${t('studentCheck3')}</li>
+                        </ul>
+                      </div>
+                      <button type="button" onclick="openAuthView('login')" class="w-full py-3 px-5 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+                        <span>${t('launchStudentDemo')}</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+
+                    <div class="bg-[#202124] text-white rounded-2xl p-7 flex flex-col justify-between gap-6">
+                      <div>
+                        <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#FCA5A5]">
+                          <i data-lucide="shield-check" class="w-4 h-4"></i> For Teacher &amp; Admin
+                        </div>
+                        <h3 class="text-xl font-extrabold text-white mt-2">${t('adminPortalTitle')}</h3>
+                        <p class="text-sm text-[#D1D5DB] mt-2 leading-relaxed">${t('adminPortalDesc')}</p>
+                        <ul class="mt-4 space-y-2 text-xs font-medium text-[#E5E7EB]">
+                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#E53935]"></i> ${t('adminCheck1')}</li>
+                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#E53935]"></i> ${t('adminCheck2')}</li>
+                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#E53935]"></i> ${t('adminCheck4')}</li>
+                        </ul>
+                      </div>
+                      <button type="button" onclick="openAuthView('login')" class="w-full py-3 px-5 rounded-xl bg-white hover:bg-[#FEF2F2] text-[#202124] font-bold text-xs flex items-center justify-center gap-2 transition">
+                        <span>${t('launchAdminDemo')}</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-[#B91C1C]"></i>
+                      </button>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- F. STUDENT SUCCESS -->
+          ${cfg.showSuccessSection ? `
+            <section id="student-success" class="bg-[#F5F5F5] border-b border-[#E5E7EB] py-16 sm:py-20">
+              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+                <div class="max-w-2xl">
+                  <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">Student Success</p>
+                  <h2 class="text-3xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
+                    ${escHtml(cfg.successHeading)}
+                  </h2>
+                  ${cfg.successSubtitle ? `
+                    <p class="text-sm sm:text-base text-[#6B7280] mt-3 leading-relaxed">${escHtml(cfg.successSubtitle)}</p>
+                  ` : ''}
+                </div>
+
+                ${cfg.showLiveStats ? `
+                  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5">
+                      <div class="text-xs font-semibold text-[#6B7280]">Published Exam Papers</div>
+                      <div class="text-3xl font-extrabold text-[#202124] font-mono tabular-nums mt-2">${publishedPapers.length}</div>
+                    </div>
+                    <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5">
+                      <div class="text-xs font-semibold text-[#6B7280]">Enrolled Students</div>
+                      <div class="text-3xl font-extrabold text-[#B91C1C] font-mono tabular-nums mt-2">${students.length}</div>
+                    </div>
+                    <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5">
+                      <div class="text-xs font-semibold text-[#6B7280]">Graded Submissions</div>
+                      <div class="text-3xl font-extrabold text-[#202124] font-mono tabular-nums mt-2">${results.length}</div>
+                    </div>
+                    <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5">
+                      <div class="text-xs font-semibold text-[#6B7280]">Automated MCQ Grading</div>
+                      <div class="text-3xl font-extrabold text-[#B91C1C] font-mono tabular-nums mt-2">100%</div>
+                    </div>
+                  </div>
+                ` : ''}
+
+                ${cfg.showMilestones && visibleMilestones.length ? `
+                  <div class="grid md:grid-cols-3 gap-6">
+                    ${visibleMilestones.map(m => `
+                      <div class="bg-white border border-[#E5E7EB] rounded-2xl p-6">
+                        ${m.label ? `<div class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">${escHtml(m.label)}</div>` : ''}
+                        <h3 class="text-base font-extrabold text-[#202124] mt-2">${escHtml(m.title)}</h3>
+                        ${m.desc ? `<p class="text-xs text-[#6B7280] leading-relaxed mt-2">${escHtml(m.desc)}</p>` : ''}
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+
+                ${cfg.showTestimonials && visibleTestimonials.length ? `
+                  <div>
+                    <div class="flex items-center justify-between mb-5">
+                      <h3 class="text-lg font-extrabold text-[#202124]">Student Testimonials</h3>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-6">
+                      ${visibleTestimonials.map((tm, idx) => `
+                        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-6 flex flex-col justify-between space-y-5">
+                          <div>
+                            <i data-lucide="quote" class="w-5 h-5 text-[#B91C1C] mb-3"></i>
+                            <p class="text-sm text-[#6B7280] leading-relaxed italic">
+                              "${escHtml(tm.quote)}"
+                            </p>
+                          </div>
+                          <div class="pt-4 border-t border-[#E5E7EB] flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-[#F5F5F5] border border-[#E5E7EB] text-[#B91C1C] font-bold text-xs flex items-center justify-center shrink-0">
+                              ${String(idx + 1).padStart(2, '0')}
+                            </div>
+                            <div>
+                              <div class="text-xs font-extrabold text-[#202124]">${escHtml(tm.name)}</div>
+                              ${tm.meta ? `<div class="text-[11px] text-[#6B7280]">${escHtml(tm.meta)}</div>` : ''}
+                            </div>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- G. CALL TO ACTION SECTION -->
+          ${cfg.showCtaSection ? `
+            <section class="bg-[#B91C1C] text-white py-16 sm:py-20">
+              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                <div class="max-w-2xl space-y-3">
+                  ${cfg.ctaEyebrow ? `<p class="text-xs font-bold uppercase tracking-[0.18em] text-[#FEE2E2]">${escHtml(cfg.ctaEyebrow)}</p>` : ''}
+                  <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                    ${escHtml(cfg.ctaTitle)}
+                  </h2>
+                  ${cfg.ctaSubtitle ? `
+                    <p class="text-sm sm:text-base text-[#FEE2E2] leading-relaxed">${escHtml(cfg.ctaSubtitle)}</p>
+                  ` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-3.5 shrink-0">
+                  <button type="button" onclick="openEnrollmentModal()" class="px-6 py-3.5 rounded-xl bg-white hover:bg-[#FEF2F2] text-[#B91C1C] font-extrabold text-sm inline-flex items-center gap-2 transition">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>Join Our Classes</span>
+                  </button>
+                  <button type="button" onclick="openAuthView('login')" class="px-6 py-3.5 rounded-xl bg-[#202124] hover:bg-black text-white font-bold text-sm inline-flex items-center gap-2 transition">
+                    <span>Access Student Portal</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- H. FOOTER -->
           <footer class="bg-white border-t border-[#E5E7EB] mt-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-              <!-- Column 1: Academy Brand -->
               <div class="space-y-3">
                 <div class="flex items-center gap-3">
                   ${getBrandEmblem(36)}
@@ -1713,51 +1857,64 @@
                 </button>
               </div>
 
-              <!-- Column 2: Navigation -->
               <div>
                 <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#202124] mb-3.5">Navigation</h4>
                 <ul class="space-y-2 text-xs font-medium text-[#6B7280]">
-                  <li><button type="button" onclick="scrollToSection('about-teacher')" class="hover:text-[#B91C1C]">About The Teacher</button></li>
-                  <li><button type="button" onclick="scrollToSection('landing-courses')" class="hover:text-[#B91C1C]">Courses &amp; Classes</button></li>
-                  <li><button type="button" onclick="scrollToSection('why-choose-us')" class="hover:text-[#B91C1C]">Why Choose Us</button></li>
-                  <li><button type="button" onclick="scrollToSection('online-platform')" class="hover:text-[#B91C1C]">Online Learning Platform</button></li>
-                  <li><button type="button" onclick="scrollToSection('student-success')" class="hover:text-[#B91C1C]">Student Success</button></li>
+                  ${navLinks.map(n => `
+                    <li><button type="button" onclick="scrollToSection('${n.id}')" class="hover:text-[#B91C1C]">${n.label}</button></li>
+                  `).join('')}
                 </ul>
               </div>
 
-              <!-- Column 3: Courses & Portals -->
               <div>
                 <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#202124] mb-3.5">Programmes &amp; Portals</h4>
                 <ul class="space-y-2 text-xs font-medium text-[#6B7280]">
-                  <li><button type="button" onclick="openCourseModal('al-2027')" class="hover:text-[#B91C1C]">2027 A/L Accounting</button></li>
-                  <li><button type="button" onclick="openCourseModal('al-2028')" class="hover:text-[#B91C1C]">2028 A/L Accounting</button></li>
-                  <li><button type="button" onclick="openCourseModal('al-revision')" class="hover:text-[#B91C1C]">Revision &amp; Past Papers</button></li>
+                  ${visibleCourses.slice(0, 3).map(c => `
+                    <li><button type="button" onclick="openCourseModal('${escHtml(c.id)}')" class="hover:text-[#B91C1C]">${escHtml(c.title)}</button></li>
+                  `).join('')}
                   <li><button type="button" onclick="openAuthView('login')" class="font-bold text-[#B91C1C] hover:text-[#E53935]">Student Portal Login</button></li>
                   <li><button type="button" onclick="openAuthView('login')" class="hover:text-[#202124]">Teacher / Admin Login</button></li>
                 </ul>
               </div>
 
-              <!-- Column 4: Contact & Social -->
               <div class="space-y-3">
                 <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#202124]">Contact Information</h4>
                 <div class="space-y-2 text-xs text-[#6B7280]">
-                  <a href="tel:0750917954" class="flex items-center gap-2 hover:text-[#B91C1C] font-semibold text-[#202124]">
-                    <i data-lucide="phone" class="w-3.5 h-3.5 text-[#B91C1C]"></i> 075 0917 954
-                  </a>
-                  <div class="flex items-center gap-2">
-                    <i data-lucide="mail" class="w-3.5 h-3.5 text-[#B91C1C] shrink-0"></i>
-                    <span class="truncate">${escHtml(contactEmail)}</span>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#B91C1C] shrink-0"></i>
-                    <span>[Editable: Class Location / District]</span>
-                  </div>
+                  ${cfg.showTeacherPhone && phoneDisplay ? `
+                    <a href="${telHref}" class="flex items-center gap-2 hover:text-[#B91C1C] font-semibold text-[#202124]">
+                      <i data-lucide="phone" class="w-3.5 h-3.5 text-[#B91C1C]"></i> ${escHtml(phoneDisplay)}
+                    </a>
+                  ` : ''}
+                  ${contactEmail && !/Add teacher contact email/i.test(contactEmail) ? `
+                    <div class="flex items-center gap-2">
+                      <i data-lucide="mail" class="w-3.5 h-3.5 text-[#B91C1C] shrink-0"></i>
+                      <span class="truncate">${escHtml(contactEmail)}</span>
+                    </div>
+                  ` : ''}
+                  ${cfg.showClassLocation && cfg.classLocation ? `
+                    <div class="flex items-center gap-2">
+                      <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#B91C1C] shrink-0"></i>
+                      <span>${escHtml(cfg.classLocation)}</span>
+                    </div>
+                  ` : ''}
                 </div>
-                <div class="flex items-center gap-2 pt-1">
-                  <a href="#online-platform" onclick="showToast('Add your verified Facebook page link in footer settings.', 'info'); return false;" class="px-2.5 py-1.5 rounded-lg bg-[#F5F5F5] border border-[#E5E7EB] text-[11px] font-bold text-[#202124] hover:border-[#B91C1C]">Facebook</a>
-                  <a href="#online-platform" onclick="showToast('Add your verified YouTube channel link in footer settings.', 'info'); return false;" class="px-2.5 py-1.5 rounded-lg bg-[#F5F5F5] border border-[#E5E7EB] text-[11px] font-bold text-[#202124] hover:border-[#B91C1C]">YouTube</a>
-                  <a href="tel:0750917954" class="px-2.5 py-1.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[11px] font-bold text-[#B91C1C]">WhatsApp</a>
-                </div>
+                ${(cfg.socialFacebookVisible || cfg.socialYoutubeVisible || cfg.socialWhatsappVisible) ? `
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    ${cfg.socialFacebookVisible ? (
+                      fbHref
+                        ? `<a href="${escHtml(fbHref)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-[#F5F5F5] border border-[#E5E7EB] text-[11px] font-bold text-[#202124] hover:border-[#B91C1C]">Facebook</a>`
+                        : `<span class="px-2.5 py-1.5 rounded-lg bg-[#F5F5F5] border border-[#E5E7EB] text-[11px] font-bold text-[#6B7280]">Facebook</span>`
+                    ) : ''}
+                    ${cfg.socialYoutubeVisible ? (
+                      ytHref
+                        ? `<a href="${escHtml(ytHref)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-[#F5F5F5] border border-[#E5E7EB] text-[11px] font-bold text-[#202124] hover:border-[#B91C1C]">YouTube</a>`
+                        : `<span class="px-2.5 py-1.5 rounded-lg bg-[#F5F5F5] border border-[#E5E7EB] text-[11px] font-bold text-[#6B7280]">YouTube</span>`
+                    ) : ''}
+                    ${cfg.socialWhatsappVisible ? `
+                      <a href="${escHtml(waHref)}" ${/^https?:\/\//i.test(waHref) ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-2.5 py-1.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[11px] font-bold text-[#B91C1C]">WhatsApp</a>
+                    ` : ''}
+                  </div>
+                ` : ''}
               </div>
             </div>
 
@@ -3530,57 +3687,859 @@
       `;
     }
 
-    // 8.7 Admin Settings Page (AdminSettingsPage.tsx equivalent)
-    function renderAdminSettingsPage() {
-      const s = state.data.settings;
-      return `
-        <div class="max-w-2xl space-y-6">
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">${t('settings')}</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Configure institute branding, default exam thresholds, and system storage.</p>
-          </div>
+    // 8.7 Admin Settings Page (Institute Defaults + Landing Page Content & Visibility Manager)
+    function renderIconSelectOptions(options, selected) {
+      return options.map(opt => `<option value="${escHtml(opt.value)}" ${selected === opt.value ? 'selected' : ''}>${escHtml(opt.label)}</option>`).join('');
+    }
 
-          <form onsubmit="saveAdminSettings(event)" class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+    function renderVisibilityCheckbox(id, label, desc, checked) {
+      return `
+        <label for="${escHtml(id)}" class="flex items-start gap-3 p-3.5 rounded-xl border ${checked ? 'border-[#FECACA] bg-[#FEF2F2]/60' : 'border-[#E5E7EB] bg-[#F5F5F5]/70'} cursor-pointer hover:border-[#B91C1C] transition">
+          <input type="checkbox" id="${escHtml(id)}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#B91C1C] rounded cursor-pointer shrink-0" />
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-[#202124]">${escHtml(label)}</div>
+            ${desc ? `<div class="text-[11px] text-[#6B7280] mt-0.5 leading-snug">${escHtml(desc)}</div>` : ''}
+          </div>
+        </label>
+      `;
+    }
+
+    function renderAdminSettingsPage() {
+      const s = state.data.settings || {};
+      const cfg = getLandingConfig();
+      const activeTab = state.settingsTab || 'teacher';
+
+      const teacherIcons = [
+        { value: 'graduation-cap', label: 'Graduation Cap' },
+        { value: 'briefcase-business', label: 'Briefcase' },
+        { value: 'compass', label: 'Compass' },
+        { value: 'award', label: 'Award' },
+        { value: 'book-open-check', label: 'Book' },
+        { value: 'shield-check', label: 'Shield' },
+        { value: 'users', label: 'Students' }
+      ];
+      const courseIcons = [
+        { value: 'book-open-check', label: 'Book & Check' },
+        { value: 'layers', label: 'Layers' },
+        { value: 'file-check-2', label: 'Paper Check' },
+        { value: 'briefcase-business', label: 'Business' },
+        { value: 'trending-up', label: 'Economics / Trend' },
+        { value: 'calculator', label: 'Calculator' },
+        { value: 'award', label: 'Award' },
+        { value: 'graduation-cap', label: 'Graduation Cap' }
+      ];
+      const whyIcons = [
+        { value: 'lightbulb', label: 'Concept / Lightbulb' },
+        { value: 'target', label: 'Exam Target' },
+        { value: 'folder-kanban', label: 'Structured Pack' },
+        { value: 'laptop', label: 'Online Platform' },
+        { value: 'bar-chart-3', label: 'Analytics' },
+        { value: 'shield-check', label: 'Security / Trust' },
+        { value: 'check-circle-2', label: 'Checkmark' },
+        { value: 'clock', label: 'Timed Practice' }
+      ];
+
+      const tabs = [
+        { id: 'teacher', label: 'Sections, Hero & Teacher', icon: 'layout-template' },
+        { id: 'courses', label: 'Courses & Why Choose Us', icon: 'book-open-check' },
+        { id: 'success', label: 'Milestones & Testimonials', icon: 'award' },
+        { id: 'contact', label: 'CTA, Location & Social', icon: 'map-pin' }
+      ];
+
+      return `
+        <div class="max-w-5xl space-y-6 pb-10">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Institute / Academy Name</label>
-              <input type="text" id="set-institute" required value="${escHtml(s.instituteName)}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-red-500" />
+              <h1 class="text-2xl font-extrabold text-[#202124]">${t('settings')}</h1>
+              <p class="text-sm text-[#6B7280] mt-0.5">Manage academy defaults, toggle public landing page visibility, and edit every headline, course, credential, and contact link.</p>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Academic Term / Year</label>
-                <input type="text" id="set-year" required value="${escHtml(s.academicYear)}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-red-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Default Pass Percentage (%)</label>
-                <input type="number" id="set-pass" min="1" max="100" required value="${escHtml(s.defaultPassMark)}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-red-500" />
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Exam Controller Email</label>
-              <input type="email" id="set-email" required value="${escHtml(s.contactEmail)}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-red-500" />
-            </div>
-            <div class="pt-4 border-t border-slate-100 flex justify-end">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-sm">
-                ${t('saveSettings')}
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button type="button" onclick="resetLandingDefaults()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F5F5F5] text-[#202124] border border-[#E5E7EB] text-xs font-bold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-[#6B7280]"></i>
+                <span>Reset Landing Defaults</span>
+              </button>
+              <button type="submit" form="admin-settings-form" data-save-settings-btn class="px-5 py-2.5 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm transition">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                <span>${t('saveSettings')}</span>
               </button>
             </div>
-          </form>
+          </div>
 
+          <form id="admin-settings-form" onsubmit="saveAdminSettings(event)" class="space-y-6">
+            <!-- 1. CORE INSTITUTE & EXAM SETTINGS -->
+            <div class="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+                <div>
+                  <h2 class="text-base font-extrabold text-[#202124]">Institute &amp; Examination Defaults</h2>
+                  <p class="text-xs text-[#6B7280] mt-0.5">Shown in the website header, footer, official report cards, and exam scoring defaults.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-[#FEF2F2] text-[#B91C1C] text-[11px] font-bold">Synced to Cloud</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1.5">Institute / Academy Name</label>
+                  <input type="text" id="set-institute" required value="${escHtml(s.instituteName || '')}" class="w-full px-4 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1.5">Academic Term / Year</label>
+                  <input type="text" id="set-year" required value="${escHtml(s.academicYear || '')}" class="w-full px-4 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1.5">Default Pass Percentage (%)</label>
+                  <input type="number" id="set-pass" min="1" max="100" required value="${escHtml(s.defaultPassMark ?? 50)}" class="w-full px-4 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1.5">Exam Controller / Contact Email</label>
+                  <input type="text" id="set-email" value="${escHtml(s.contactEmail || '')}" placeholder="e.g. academy@example.com" class="w-full px-4 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                  <p class="text-[11px] text-[#6B7280] mt-1">Placeholder text is automatically hidden on the public website until you enter a real email.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. LANDING PAGE CONTENT & VISIBILITY MANAGER -->
+            <div class="bg-white rounded-2xl border border-[#E5E7EB] shadow-sm overflow-hidden">
+              <div class="p-6 border-b border-[#E5E7EB] bg-[#F5F5F5]/60 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#B91C1C]">Public Website Controls</p>
+                    <h2 class="text-lg font-extrabold text-[#202124] mt-0.5">Landing Page Content &amp; Visibility Manager</h2>
+                    <p class="text-xs text-[#6B7280] mt-0.5">Uncheck any box to hide that section or item from visitors. Edit any text, card, course, or link, then click Save Settings.</p>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  ${tabs.map(tb => {
+                    const isActive = activeTab === tb.id;
+                    return `
+                      <button type="button" data-settings-tab-btn="${tb.id}" onclick="switchSettingsTab('${tb.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition ${isActive ? 'bg-[#B91C1C] text-white border-[#B91C1C] shadow-sm' : 'bg-white text-[#202124] border-[#E5E7EB] hover:border-[#B91C1C]'}">
+                        <i data-lucide="${tb.icon}" class="w-3.5 h-3.5"></i>
+                        <span>${escHtml(tb.label)}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- TAB 1: SECTIONS, HERO & TEACHER -->
+              <div data-settings-tab-panel="teacher" class="p-6 space-y-8 ${activeTab === 'teacher' ? '' : 'hidden'}">
+                <div class="space-y-3">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-[#202124]">Section &amp; Block Visibility</h3>
+                    <p class="text-xs text-[#6B7280]">Instantly show or hide entire sections and feature blocks on the public landing page.</p>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    ${renderVisibilityCheckbox('lp-showHeroStats', 'Hero Live Stats Strip', 'Published papers, students & graded count under Hero buttons.', cfg.showHeroStats !== false)}
+                    ${renderVisibilityCheckbox('lp-showHeroSideCards', 'Hero Side Info Cards', 'Accounting Ledger & Online Exam Portal cards next to portrait.', cfg.showHeroSideCards !== false)}
+                    ${renderVisibilityCheckbox('lp-showAboutSection', 'About The Teacher Section', 'Teacher portrait, bio, inquiry box & credential cards.', cfg.showAboutSection !== false)}
+                    ${renderVisibilityCheckbox('lp-showTeacherPhone', 'Teacher Phone & Call Buttons', 'Shows phone number & Call/WhatsApp triggers across landing.', cfg.showTeacherPhone !== false)}
+                    ${renderVisibilityCheckbox('lp-showCoursesSection', 'Courses & Classes Section', 'Course cards grid & Explore Courses scroll button.', cfg.showCoursesSection !== false)}
+                    ${renderVisibilityCheckbox('lp-showWhyUsSection', 'Why Choose Us Section', '6 teaching methodology & platform advantage cards.', cfg.showWhyUsSection !== false)}
+                    ${renderVisibilityCheckbox('lp-showPlatformSection', 'Online Learning Platform', 'Interactive MCQ / PDF / History / Analytics preview.', cfg.showPlatformSection !== false)}
+                    ${renderVisibilityCheckbox('lp-showPortalCards', 'Student & Admin Portal Cards', 'Two dark/light portal launch cards under the preview.', cfg.showPortalCards !== false)}
+                    ${renderVisibilityCheckbox('lp-showSuccessSection', 'Student Success Section', 'Live stats, academic milestones & testimonials wrapper.', cfg.showSuccessSection !== false)}
+                    ${renderVisibilityCheckbox('lp-showLiveStats', 'Live Database Counters', 'Real-time Supabase exam, student & submission numbers.', cfg.showLiveStats !== false)}
+                    ${renderVisibilityCheckbox('lp-showCtaSection', 'Bottom Call-To-Action Banner', 'Red banner with Join Classes & Student Portal buttons.', cfg.showCtaSection !== false)}
+                  </div>
+                </div>
+
+                <div class="pt-6 border-t border-[#E5E7EB] space-y-4">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-[#202124]">Hero Banner Content</h3>
+                    <p class="text-xs text-[#6B7280]">Customize the top headline and portrait card caption.</p>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Hero Eyebrow Label</label>
+                      <input type="text" id="lp-heroEyebrow" value="${escHtml(cfg.heroEyebrow || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Portrait Badge</label>
+                        <input type="text" id="lp-heroTeacherBadge" value="${escHtml(cfg.heroTeacherBadge || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Portrait Subtext</label>
+                        <input type="text" id="lp-heroTeacherSubtext" value="${escHtml(cfg.heroTeacherSubtext || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Main Headline (Dark Text)</label>
+                      <input type="text" id="lp-heroTitlePrefix" value="${escHtml(cfg.heroTitlePrefix || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Main Headline (Red Highlight)</label>
+                      <input type="text" id="lp-heroTitleHighlight" value="${escHtml(cfg.heroTitleHighlight || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Hero Supporting Paragraph</label>
+                    <textarea id="lp-heroSubtitle" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]">${escHtml(cfg.heroSubtitle || '')}</textarea>
+                  </div>
+                </div>
+
+                <div class="pt-6 border-t border-[#E5E7EB] space-y-4">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-[#202124]">About The Teacher Profile</h3>
+                    <p class="text-xs text-[#6B7280]">Update teacher display name, subtitle, biography, and contact phone number.</p>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Teacher Display Name</label>
+                      <input type="text" id="lp-teacherName" value="${escHtml(cfg.teacherName || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Teacher Subtitle / Role</label>
+                      <input type="text" id="lp-teacherSubtitle" value="${escHtml(cfg.teacherSubtitle || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Contact Phone</label>
+                      <input type="text" id="lp-teacherPhone" value="${escHtml(cfg.teacherPhone || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm font-mono outline-none focus:border-[#B91C1C]" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Teacher Biography</label>
+                    <textarea id="lp-teacherBio" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]">${escHtml(cfg.teacherBio || '')}</textarea>
+                  </div>
+                </div>
+
+                <div class="pt-6 border-t border-[#E5E7EB] space-y-4">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-[#202124]">Teacher Credential &amp; Highlight Cards</h3>
+                    <p class="text-xs text-[#6B7280]">Toggle individual cards (Qualifications, Experience, Teaching Philosophy, Achievements) visible or hidden and customize their wording.</p>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${(cfg.teacherCards || []).map((card, idx) => `
+                      <div data-tc-row="${idx}" data-tc-id="${escHtml(card.id || ('tc-' + idx))}" class="p-4 rounded-2xl border ${card.visible !== false ? 'border-[#E5E7EB] bg-white' : 'border-dashed border-[#E5E7EB] bg-[#F5F5F5]/80 opacity-85'} space-y-3">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E5E7EB]">
+                          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-extrabold text-[#202124]">
+                            <input type="checkbox" data-tc-visible ${card.visible !== false ? 'checked' : ''} class="w-4 h-4 accent-[#B91C1C] rounded cursor-pointer" />
+                            <span>Visible on Website</span>
+                          </label>
+                          <select data-tc-icon class="px-2.5 py-1 rounded-lg border border-[#E5E7EB] text-xs font-semibold text-[#202124] bg-white outline-none focus:border-[#B91C1C]">
+                            ${renderIconSelectOptions(teacherIcons, card.icon || 'award')}
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Card Category Label</label>
+                          <input type="text" data-tc-label value="${escHtml(card.label || '')}" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold outline-none focus:border-[#B91C1C]" />
+                        </div>
+                        <div>
+                          <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Main Title</label>
+                          <input type="text" data-tc-title value="${escHtml(card.title || '')}" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-sm font-bold outline-none focus:border-[#B91C1C]" />
+                        </div>
+                        <div>
+                          <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Optional Sub-detail</label>
+                          <input type="text" data-tc-detail value="${escHtml(card.detail || '')}" placeholder="Optional second line..." class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#B91C1C]" />
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 2: COURSES & WHY CHOOSE US -->
+              <div data-settings-tab-panel="courses" class="p-6 space-y-8 ${activeTab === 'courses' ? '' : 'hidden'}">
+                <div class="space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h3 class="text-sm font-extrabold text-[#202124]">Courses &amp; Classes</h3>
+                      <p class="text-xs text-[#6B7280]">Toggle courses visible/hidden, edit syllabus highlights (one bullet per line), or add a new course.</p>
+                    </div>
+                    <button type="button" onclick="addLandingCourse()" class="px-3.5 py-2 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                      <span>Add Course</span>
+                    </button>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Courses Section Heading</label>
+                      <input type="text" id="lp-coursesHeading" value="${escHtml(cfg.coursesHeading || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Courses Section Subtitle</label>
+                      <input type="text" id="lp-coursesSubtitle" value="${escHtml(cfg.coursesSubtitle || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                    </div>
+                  </div>
+
+                  <div class="space-y-4">
+                    ${(cfg.courses || []).map((course, idx) => `
+                      <div data-course-row="${idx}" data-course-id="${escHtml(course.id || ('course-' + idx))}" class="p-4 sm:p-5 rounded-2xl border ${course.visible !== false ? 'border-[#E5E7EB] bg-white' : 'border-dashed border-[#E5E7EB] bg-[#F5F5F5]/80 opacity-85'} space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E5E7EB]">
+                          <div class="flex items-center gap-3">
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-extrabold text-[#202124]">
+                              <input type="checkbox" data-course-visible ${course.visible !== false ? 'checked' : ''} class="w-4 h-4 accent-[#B91C1C] rounded cursor-pointer" />
+                              <span>Visible on Landing Page</span>
+                            </label>
+                            <span class="text-[11px] font-mono text-[#6B7280]">#${idx + 1}</span>
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <select data-course-icon class="px-2.5 py-1 rounded-lg border border-[#E5E7EB] text-xs font-semibold text-[#202124] bg-white outline-none focus:border-[#B91C1C]">
+                              ${renderIconSelectOptions(courseIcons, course.icon || 'book-open-check')}
+                            </select>
+                            <button type="button" onclick="removeLandingCourse(${idx})" class="px-2.5 py-1 rounded-lg bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold inline-flex items-center gap-1 transition">
+                              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                              <span>Remove</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Course Title</label>
+                            <input type="text" data-course-title value="${escHtml(course.title || '')}" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-sm font-bold outline-none focus:border-[#B91C1C]" />
+                          </div>
+                          <div>
+                            <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Top Right Badge</label>
+                            <input type="text" data-course-badge value="${escHtml(course.badge || '')}" placeholder="e.g. 2027 A/L Batch" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold outline-none focus:border-[#B91C1C]" />
+                          </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Bottom Status Label</label>
+                            <input type="text" data-course-status value="${escHtml(course.statusLabel || '')}" placeholder="e.g. Active Intake" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#B91C1C]" />
+                          </div>
+                          <div>
+                            <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Schedule Note (Course Modal)</label>
+                            <input type="text" data-course-schedule value="${escHtml(course.scheduleNote || '')}" placeholder="e.g. Class Schedule: Monday – Saturday" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#B91C1C]" />
+                          </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div>
+                            <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Short Description</label>
+                            <textarea data-course-desc rows="3" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#B91C1C]">${escHtml(course.shortDesc || '')}</textarea>
+                          </div>
+                          <div>
+                            <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Syllabus Highlights (1 bullet per line)</label>
+                            <textarea data-course-highlights rows="3" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#B91C1C]">${escHtml((Array.isArray(course.highlights) ? course.highlights : []).join('\n'))}</textarea>
+                          </div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="pt-6 border-t border-[#E5E7EB] space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h3 class="text-sm font-extrabold text-[#202124]">Why Choose Us Cards</h3>
+                      <p class="text-xs text-[#6B7280]">Customize or hide any teaching advantage card.</p>
+                    </div>
+                    <button type="button" onclick="addLandingWhyUs()" class="px-3.5 py-2 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                      <span>Add Card</span>
+                    </button>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Why Choose Us Heading</label>
+                      <input type="text" id="lp-whyUsHeading" value="${escHtml(cfg.whyUsHeading || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Why Choose Us Subtitle</label>
+                      <input type="text" id="lp-whyUsSubtitle" value="${escHtml(cfg.whyUsSubtitle || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${(cfg.whyUsItems || []).map((item, idx) => `
+                      <div data-why-row="${idx}" data-why-id="${escHtml(item.id || ('why-' + idx))}" class="p-4 rounded-2xl border ${item.visible !== false ? 'border-[#E5E7EB] bg-white' : 'border-dashed border-[#E5E7EB] bg-[#F5F5F5]/80 opacity-85'} space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E5E7EB]">
+                          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-extrabold text-[#202124]">
+                            <input type="checkbox" data-why-visible ${item.visible !== false ? 'checked' : ''} class="w-4 h-4 accent-[#B91C1C] rounded cursor-pointer" />
+                            <span>Visible</span>
+                          </label>
+                          <div class="flex items-center gap-2">
+                            <select data-why-icon class="px-2 py-1 rounded-lg border border-[#E5E7EB] text-xs font-semibold text-[#202124] bg-white outline-none focus:border-[#B91C1C]">
+                              ${renderIconSelectOptions(whyIcons, item.icon || 'check-circle-2')}
+                            </select>
+                            <button type="button" onclick="removeLandingWhyUs(${idx})" class="p-1.5 rounded-lg text-[#6B7280] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition" title="Remove card">
+                              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                          </div>
+                        </div>
+                        <input type="text" data-why-title value="${escHtml(item.title || '')}" placeholder="Card title" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-sm font-bold outline-none focus:border-[#B91C1C]" />
+                        <textarea data-why-desc rows="2" placeholder="Description" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#B91C1C]">${escHtml(item.desc || '')}</textarea>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 3: MILESTONES & TESTIMONIALS -->
+              <div data-settings-tab-panel="success" class="p-6 space-y-8 ${activeTab === 'success' ? '' : 'hidden'}">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Student Success Heading</label>
+                    <input type="text" id="lp-successHeading" value="${escHtml(cfg.successHeading || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">Student Success Subtitle</label>
+                    <input type="text" id="lp-successSubtitle" value="${escHtml(cfg.successSubtitle || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                  </div>
+                </div>
+
+                <!-- Academic Milestones -->
+                <div class="pt-6 border-t border-[#E5E7EB] space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h3 class="text-sm font-extrabold text-[#202124]">Academic Milestones Block</h3>
+                      <p class="text-xs text-[#6B7280]">Hidden by default until you enter your verified A/L merit or pass-rate milestones and check the box below.</p>
+                    </div>
+                    <button type="button" onclick="addLandingMilestone()" class="px-3.5 py-2 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                      <span>Add Milestone</span>
+                    </button>
+                  </div>
+
+                  ${renderVisibilityCheckbox('lp-showMilestones', 'Show Academic Milestones Block on Website', 'Master toggle for the 3-column milestone cards inside Student Success.', !!cfg.showMilestones)}
+
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    ${(cfg.milestones || []).map((m, idx) => `
+                      <div data-milestone-row="${idx}" data-milestone-id="${escHtml(m.id || ('m-' + idx))}" class="p-4 rounded-2xl border ${m.visible !== false ? 'border-[#E5E7EB] bg-white' : 'border-dashed border-[#E5E7EB] bg-[#F5F5F5]/80 opacity-85'} space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E5E7EB]">
+                          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-extrabold text-[#202124]">
+                            <input type="checkbox" data-milestone-visible ${m.visible !== false ? 'checked' : ''} class="w-4 h-4 accent-[#B91C1C] rounded cursor-pointer" />
+                            <span>Visible</span>
+                          </label>
+                          <button type="button" onclick="removeLandingMilestone(${idx})" class="p-1.5 rounded-lg text-[#6B7280] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition" title="Remove milestone">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                        <div>
+                          <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Label</label>
+                          <input type="text" data-milestone-label value="${escHtml(m.label || '')}" placeholder="e.g. 2025 A/L Merit" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold outline-none focus:border-[#B91C1C]" />
+                        </div>
+                        <div>
+                          <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Title</label>
+                          <input type="text" data-milestone-title value="${escHtml(m.title || '')}" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-sm font-bold outline-none focus:border-[#B91C1C]" />
+                        </div>
+                        <div>
+                          <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Description</label>
+                          <textarea data-milestone-desc rows="3" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#B91C1C]">${escHtml(m.desc || '')}</textarea>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Student Testimonials -->
+                <div class="pt-6 border-t border-[#E5E7EB] space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h3 class="text-sm font-extrabold text-[#202124]">Student Testimonials Block</h3>
+                      <p class="text-xs text-[#6B7280]">Hidden by default until you add verified student quotes and enable the toggle below.</p>
+                    </div>
+                    <button type="button" onclick="addLandingTestimonial()" class="px-3.5 py-2 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                      <span>Add Testimonial</span>
+                    </button>
+                  </div>
+
+                  ${renderVisibilityCheckbox('lp-showTestimonials', 'Show Student Testimonials Block on Website', 'Master toggle for student review cards inside Student Success.', !!cfg.showTestimonials)}
+
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    ${(cfg.testimonials || []).map((tm, idx) => `
+                      <div data-testimonial-row="${idx}" data-testimonial-id="${escHtml(tm.id || ('t-' + idx))}" class="p-4 rounded-2xl border ${tm.visible !== false ? 'border-[#E5E7EB] bg-white' : 'border-dashed border-[#E5E7EB] bg-[#F5F5F5]/80 opacity-85'} space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E5E7EB]">
+                          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-extrabold text-[#202124]">
+                            <input type="checkbox" data-testimonial-visible ${tm.visible !== false ? 'checked' : ''} class="w-4 h-4 accent-[#B91C1C] rounded cursor-pointer" />
+                            <span>Visible</span>
+                          </label>
+                          <button type="button" onclick="removeLandingTestimonial(${idx})" class="p-1.5 rounded-lg text-[#6B7280] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition" title="Remove testimonial">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                          <div>
+                            <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Student Name</label>
+                            <input type="text" data-testimonial-name value="${escHtml(tm.name || '')}" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs font-bold outline-none focus:border-[#B91C1C]" />
+                          </div>
+                          <div>
+                            <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Batch / Result</label>
+                            <input type="text" data-testimonial-meta value="${escHtml(tm.meta || '')}" placeholder="e.g. 2025 A/L (A)" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#B91C1C]" />
+                          </div>
+                        </div>
+                        <div>
+                          <label class="block text-[11px] font-bold uppercase text-[#6B7280] mb-1">Student Quote</label>
+                          <textarea data-testimonial-quote rows="3" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#B91C1C]">${escHtml(tm.quote || '')}</textarea>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 4: CTA, LOCATION & SOCIAL LINKS -->
+              <div data-settings-tab-panel="contact" class="p-6 space-y-8 ${activeTab === 'contact' ? '' : 'hidden'}">
+                <div class="space-y-4">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-[#202124]">Bottom Call-To-Action Banner</h3>
+                    <p class="text-xs text-[#6B7280]">Customize the headline and text shown in the red CTA banner above the footer.</p>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">CTA Eyebrow</label>
+                      <input type="text" id="lp-ctaEyebrow" value="${escHtml(cfg.ctaEyebrow || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">CTA Headline</label>
+                      <input type="text" id="lp-ctaTitle" value="${escHtml(cfg.ctaTitle || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-[#6B7280] mb-1">CTA Supporting Text</label>
+                    <textarea id="lp-ctaSubtitle" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]">${escHtml(cfg.ctaSubtitle || '')}</textarea>
+                  </div>
+                </div>
+
+                <div class="pt-6 border-t border-[#E5E7EB] space-y-4">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-[#202124]">Class Location &amp; Social Media Links</h3>
+                    <p class="text-xs text-[#6B7280]">Enable or hide footer contact items and social media badges.</p>
+                  </div>
+
+                  <div class="p-4 rounded-2xl border border-[#E5E7EB] space-y-3">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-extrabold text-[#202124]">
+                      <input type="checkbox" id="lp-showClassLocation" ${cfg.showClassLocation ? 'checked' : ''} class="w-4 h-4 accent-[#B91C1C] rounded cursor-pointer" />
+                      <span>Show Physical Class Location in Footer</span>
+                    </label>
+                    <input type="text" id="lp-classLocation" value="${escHtml(cfg.classLocation || '')}" placeholder="e.g. No. 45, High Level Road, Nugegoda / Online Islandwide" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]" />
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl border border-[#E5E7EB] space-y-3">
+                      <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-extrabold text-[#202124]">
+                        <input type="checkbox" id="lp-socialFacebookVisible" ${cfg.socialFacebookVisible ? 'checked' : ''} class="w-4 h-4 accent-[#B91C1C] rounded cursor-pointer" />
+                        <span>Show Facebook Link</span>
+                      </label>
+                      <input type="text" id="lp-socialFacebookUrl" value="${escHtml(cfg.socialFacebookUrl || '')}" placeholder="https://facebook.com/yourpage" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#B91C1C]" />
+                    </div>
+
+                    <div class="p-4 rounded-2xl border border-[#E5E7EB] space-y-3">
+                      <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-extrabold text-[#202124]">
+                        <input type="checkbox" id="lp-socialYoutubeVisible" ${cfg.socialYoutubeVisible ? 'checked' : ''} class="w-4 h-4 accent-[#B91C1C] rounded cursor-pointer" />
+                        <span>Show YouTube Link</span>
+                      </label>
+                      <input type="text" id="lp-socialYoutubeUrl" value="${escHtml(cfg.socialYoutubeUrl || '')}" placeholder="https://youtube.com/@yourchannel" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#B91C1C]" />
+                    </div>
+
+                    <div class="p-4 rounded-2xl border border-[#E5E7EB] space-y-3">
+                      <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-extrabold text-[#202124]">
+                        <input type="checkbox" id="lp-socialWhatsappVisible" ${cfg.socialWhatsappVisible !== false ? 'checked' : ''} class="w-4 h-4 accent-[#B91C1C] rounded cursor-pointer" />
+                        <span>Show WhatsApp Link</span>
+                      </label>
+                      <input type="text" id="lp-socialWhatsappUrl" value="${escHtml(cfg.socialWhatsappUrl || '')}" placeholder="https://wa.me/94750917954 (or blank = phone)" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#B91C1C]" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-6 py-4 bg-[#F5F5F5] border-t border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <span class="text-xs text-[#6B7280]">Changes apply to the public landing page immediately after saving.</span>
+                <button type="submit" data-save-settings-btn class="px-6 py-2.5 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span>${t('saveSettings')}</span>
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
       `;
     }
 
-    function saveAdminSettings(e) {
-      e.preventDefault();
-      state.data.settings = {
-        instituteName: document.getElementById('set-institute').value.trim(),
-        academicYear: document.getElementById('set-year').value.trim(),
-        defaultPassMark: parseInt(document.getElementById('set-pass').value, 10) || 50,
-        contactEmail: document.getElementById('set-email').value.trim()
+    function switchSettingsTab(tab) {
+      state.settingsTab = tab;
+      document.querySelectorAll('[data-settings-tab-panel]').forEach(panel => {
+        const match = panel.getAttribute('data-settings-tab-panel') === tab;
+        panel.classList.toggle('hidden', !match);
+      });
+      document.querySelectorAll('[data-settings-tab-btn]').forEach(btn => {
+        const match = btn.getAttribute('data-settings-tab-btn') === tab;
+        btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition ' +
+          (match ? 'bg-[#B91C1C] text-white border-[#B91C1C] shadow-sm' : 'bg-white text-[#202124] border-[#E5E7EB] hover:border-[#B91C1C]');
+      });
+    }
+
+    function collectLandingFormValues() {
+      const base = getLandingConfig();
+      const val = (id, fallback) => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : fallback;
       };
-      saveData();
-      showToast("Institute settings saved!");
+      const rawVal = (id, fallback) => {
+        const el = document.getElementById(id);
+        return el ? el.value : fallback;
+      };
+      const chk = (id, fallback) => {
+        const el = document.getElementById(id);
+        return el ? !!el.checked : fallback;
+      };
+
+      const tcRows = Array.from(document.querySelectorAll('[data-tc-row]'));
+      const teacherCards = tcRows.length
+        ? tcRows.map((row, idx) => ({
+            id: row.getAttribute('data-tc-id') || ('tc-' + idx),
+            visible: !!row.querySelector('[data-tc-visible]')?.checked,
+            icon: row.querySelector('[data-tc-icon]')?.value || 'award',
+            label: (row.querySelector('[data-tc-label]')?.value || '').trim(),
+            title: (row.querySelector('[data-tc-title]')?.value || '').trim(),
+            detail: (row.querySelector('[data-tc-detail]')?.value || '').trim()
+          }))
+        : base.teacherCards;
+
+      const courseRows = Array.from(document.querySelectorAll('[data-course-row]'));
+      const courses = courseRows.length || document.querySelector('[data-settings-tab-panel="courses"]')
+        ? courseRows.map((row, idx) => ({
+            id: row.getAttribute('data-course-id') || ('course-' + Date.now() + '-' + idx),
+            visible: !!row.querySelector('[data-course-visible]')?.checked,
+            icon: row.querySelector('[data-course-icon]')?.value || 'book-open-check',
+            title: (row.querySelector('[data-course-title]')?.value || '').trim(),
+            badge: (row.querySelector('[data-course-badge]')?.value || '').trim(),
+            statusLabel: (row.querySelector('[data-course-status]')?.value || '').trim(),
+            scheduleNote: (row.querySelector('[data-course-schedule]')?.value || '').trim(),
+            shortDesc: (row.querySelector('[data-course-desc]')?.value || '').trim(),
+            highlights: String(row.querySelector('[data-course-highlights]')?.value || '')
+              .split(/\r?\n/)
+              .map(line => line.trim())
+              .filter(Boolean)
+          }))
+        : base.courses;
+
+      const whyRows = Array.from(document.querySelectorAll('[data-why-row]'));
+      const whyUsItems = whyRows.length || document.querySelector('[data-settings-tab-panel="courses"]')
+        ? whyRows.map((row, idx) => ({
+            id: row.getAttribute('data-why-id') || ('why-' + idx),
+            visible: !!row.querySelector('[data-why-visible]')?.checked,
+            icon: row.querySelector('[data-why-icon]')?.value || 'check-circle-2',
+            title: (row.querySelector('[data-why-title]')?.value || '').trim(),
+            desc: (row.querySelector('[data-why-desc]')?.value || '').trim()
+          }))
+        : base.whyUsItems;
+
+      const milestoneRows = Array.from(document.querySelectorAll('[data-milestone-row]'));
+      const milestones = milestoneRows.length || document.querySelector('[data-settings-tab-panel="success"]')
+        ? milestoneRows.map((row, idx) => ({
+            id: row.getAttribute('data-milestone-id') || ('m-' + idx),
+            visible: !!row.querySelector('[data-milestone-visible]')?.checked,
+            label: (row.querySelector('[data-milestone-label]')?.value || '').trim(),
+            title: (row.querySelector('[data-milestone-title]')?.value || '').trim(),
+            desc: (row.querySelector('[data-milestone-desc]')?.value || '').trim()
+          }))
+        : base.milestones;
+
+      const testimonialRows = Array.from(document.querySelectorAll('[data-testimonial-row]'));
+      const testimonials = testimonialRows.length || document.querySelector('[data-settings-tab-panel="success"]')
+        ? testimonialRows.map((row, idx) => ({
+            id: row.getAttribute('data-testimonial-id') || ('t-' + idx),
+            visible: !!row.querySelector('[data-testimonial-visible]')?.checked,
+            name: (row.querySelector('[data-testimonial-name]')?.value || '').trim(),
+            meta: (row.querySelector('[data-testimonial-meta]')?.value || '').trim(),
+            quote: (row.querySelector('[data-testimonial-quote]')?.value || '').trim()
+          }))
+        : base.testimonials;
+
+      return Object.assign({}, base, {
+        showHeroStats: chk('lp-showHeroStats', base.showHeroStats),
+        showHeroSideCards: chk('lp-showHeroSideCards', base.showHeroSideCards),
+        showAboutSection: chk('lp-showAboutSection', base.showAboutSection),
+        showTeacherPhone: chk('lp-showTeacherPhone', base.showTeacherPhone),
+        showCoursesSection: chk('lp-showCoursesSection', base.showCoursesSection),
+        showWhyUsSection: chk('lp-showWhyUsSection', base.showWhyUsSection),
+        showPlatformSection: chk('lp-showPlatformSection', base.showPlatformSection),
+        showPortalCards: chk('lp-showPortalCards', base.showPortalCards),
+        showSuccessSection: chk('lp-showSuccessSection', base.showSuccessSection),
+        showLiveStats: chk('lp-showLiveStats', base.showLiveStats),
+        showMilestones: chk('lp-showMilestones', base.showMilestones),
+        showTestimonials: chk('lp-showTestimonials', base.showTestimonials),
+        showCtaSection: chk('lp-showCtaSection', base.showCtaSection),
+
+        heroEyebrow: val('lp-heroEyebrow', base.heroEyebrow),
+        heroTitlePrefix: val('lp-heroTitlePrefix', base.heroTitlePrefix),
+        heroTitleHighlight: val('lp-heroTitleHighlight', base.heroTitleHighlight),
+        heroSubtitle: rawVal('lp-heroSubtitle', base.heroSubtitle).trim(),
+        heroTeacherSubtext: val('lp-heroTeacherSubtext', base.heroTeacherSubtext),
+        heroTeacherBadge: val('lp-heroTeacherBadge', base.heroTeacherBadge),
+
+        teacherName: val('lp-teacherName', base.teacherName),
+        teacherSubtitle: val('lp-teacherSubtitle', base.teacherSubtitle),
+        teacherPhone: val('lp-teacherPhone', base.teacherPhone),
+        teacherBio: rawVal('lp-teacherBio', base.teacherBio).trim(),
+        teacherCards: teacherCards,
+
+        coursesHeading: val('lp-coursesHeading', base.coursesHeading),
+        coursesSubtitle: val('lp-coursesSubtitle', base.coursesSubtitle),
+        courses: courses,
+
+        whyUsHeading: val('lp-whyUsHeading', base.whyUsHeading),
+        whyUsSubtitle: val('lp-whyUsSubtitle', base.whyUsSubtitle),
+        whyUsItems: whyUsItems,
+
+        successHeading: val('lp-successHeading', base.successHeading),
+        successSubtitle: val('lp-successSubtitle', base.successSubtitle),
+        milestones: milestones,
+        testimonials: testimonials,
+
+        ctaEyebrow: val('lp-ctaEyebrow', base.ctaEyebrow),
+        ctaTitle: val('lp-ctaTitle', base.ctaTitle),
+        ctaSubtitle: rawVal('lp-ctaSubtitle', base.ctaSubtitle).trim(),
+
+        showClassLocation: chk('lp-showClassLocation', base.showClassLocation),
+        classLocation: val('lp-classLocation', base.classLocation),
+        socialFacebookVisible: chk('lp-socialFacebookVisible', base.socialFacebookVisible),
+        socialFacebookUrl: val('lp-socialFacebookUrl', base.socialFacebookUrl),
+        socialYoutubeVisible: chk('lp-socialYoutubeVisible', base.socialYoutubeVisible),
+        socialYoutubeUrl: val('lp-socialYoutubeUrl', base.socialYoutubeUrl),
+        socialWhatsappVisible: chk('lp-socialWhatsappVisible', base.socialWhatsappVisible),
+        socialWhatsappUrl: val('lp-socialWhatsappUrl', base.socialWhatsappUrl)
+      });
+    }
+
+    function snapshotLandingEditsToState() {
+      if (!state.data.settings) state.data.settings = {};
+      const instEl = document.getElementById('set-institute');
+      const yearEl = document.getElementById('set-year');
+      const passEl = document.getElementById('set-pass');
+      const emailEl = document.getElementById('set-email');
+      if (instEl) state.data.settings.instituteName = instEl.value.trim();
+      if (yearEl) state.data.settings.academicYear = yearEl.value.trim();
+      if (passEl) state.data.settings.defaultPassMark = parseInt(passEl.value, 10) || 50;
+      if (emailEl) state.data.settings.contactEmail = emailEl.value.trim();
+      state.data.settings.landing = collectLandingFormValues();
+    }
+
+    function addLandingCourse() {
+      snapshotLandingEditsToState();
+      state.data.settings.landing.courses.push({
+        id: 'course-' + Date.now().toString(36),
+        visible: true,
+        badge: 'New Batch',
+        statusLabel: 'Open for Registration',
+        icon: 'book-open-check',
+        title: 'New Accountancy Course',
+        shortDesc: 'Course overview and examination preparation structure.',
+        highlights: ['Structured lessons and guided practice'],
+        scheduleNote: 'Class Schedule: Contact for timetable'
+      });
+      state.settingsTab = 'courses';
       render();
+    }
+
+    function removeLandingCourse(idx) {
+      snapshotLandingEditsToState();
+      state.data.settings.landing.courses.splice(idx, 1);
+      state.settingsTab = 'courses';
+      render();
+    }
+
+    function addLandingWhyUs() {
+      snapshotLandingEditsToState();
+      state.data.settings.landing.whyUsItems.push({
+        id: 'why-' + Date.now().toString(36),
+        visible: true,
+        icon: 'check-circle-2',
+        title: 'New Feature Highlight',
+        desc: 'Describe how this benefits students.'
+      });
+      state.settingsTab = 'courses';
+      render();
+    }
+
+    function removeLandingWhyUs(idx) {
+      snapshotLandingEditsToState();
+      state.data.settings.landing.whyUsItems.splice(idx, 1);
+      state.settingsTab = 'courses';
+      render();
+    }
+
+    function addLandingMilestone() {
+      snapshotLandingEditsToState();
+      state.data.settings.landing.milestones.push({
+        id: 'm-' + Date.now().toString(36),
+        visible: true,
+        label: 'Academic Milestone',
+        title: 'Verified Student Achievement',
+        desc: 'Enter verified details about this academic milestone.'
+      });
+      state.settingsTab = 'success';
+      render();
+    }
+
+    function removeLandingMilestone(idx) {
+      snapshotLandingEditsToState();
+      state.data.settings.landing.milestones.splice(idx, 1);
+      state.settingsTab = 'success';
+      render();
+    }
+
+    function addLandingTestimonial() {
+      snapshotLandingEditsToState();
+      state.data.settings.landing.testimonials.push({
+        id: 't-' + Date.now().toString(36),
+        visible: true,
+        quote: 'Enter a verified student quote here.',
+        name: 'Student Name',
+        meta: '2026 A/L'
+      });
+      state.settingsTab = 'success';
+      render();
+    }
+
+    function removeLandingTestimonial(idx) {
+      snapshotLandingEditsToState();
+      state.data.settings.landing.testimonials.splice(idx, 1);
+      state.settingsTab = 'success';
+      render();
+    }
+
+    function resetLandingDefaults() {
+      showConfirmDialog({
+        title: 'Reset Landing Page Content?',
+        message: 'This will restore all landing page headlines, visibility toggles, courses, and cards back to their original defaults.',
+        confirmText: 'Reset Defaults',
+        danger: true,
+        onConfirm: async () => {
+          if (!state.data.settings) state.data.settings = {};
+          state.data.settings.landing = cloneDefaultLanding();
+          try {
+            if (typeof saveDataAsync === 'function') await saveDataAsync();
+            else saveData();
+            showToast('Landing page content reset to defaults.', 'info');
+          } catch (_) {}
+          render();
+        }
+      });
+    }
+
+    async function saveAdminSettings(e) {
+      e.preventDefault();
+      const landing = collectLandingFormValues();
+      state.data.settings = {
+        instituteName: document.getElementById('set-institute').value.trim() || 'Ishan Chamara Accounting Classes',
+        academicYear: document.getElementById('set-year').value.trim() || '2027–2028 A/L',
+        defaultPassMark: parseInt(document.getElementById('set-pass').value, 10) || 50,
+        contactEmail: document.getElementById('set-email').value.trim(),
+        landing: landing
+      };
+      const btns = document.querySelectorAll('[data-save-settings-btn]');
+      btns.forEach(b => { b.disabled = true; b.classList.add('opacity-70'); });
+      try {
+        if (typeof saveDataAsync === 'function') {
+          await saveDataAsync();
+        } else {
+          saveData();
+        }
+        showToast('Institute settings & landing page saved!');
+        render();
+      } catch (_) {
+        // Error toast already displayed by runSync()
+      } finally {
+        btns.forEach(b => { b.disabled = false; b.classList.remove('opacity-70'); });
+      }
     }
 
     function resetDemoDatabase() {

@@ -569,6 +569,7 @@
       activeRoute: 'dashboard',
       mobileSidebarOpen: false,
       mobileLandingMenuOpen: false,
+      profileMenuOpen: false,
       platformTab: 'mcq', // 'mcq' | 'pdf' | 'history' | 'analytics'
       settingsTab: 'teacher', // 'teacher' | 'courses' | 'success' | 'contact'
       // Sub-view states
@@ -761,16 +762,82 @@
               <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${escHtml(message)}</p>
             </div>
           </div>
-          <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end gap-2.5">
-            <button type="button" onclick="closeCustomModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+          <div class="mt-6 pt-4 border-t border-[#E5E7EB] flex justify-end gap-2.5">
+            <button type="button" onclick="closeCustomModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-[#202124] border border-[#E5E7EB] hover:bg-[#F5F5F5] transition">
               Cancel
             </button>
-            <button type="button" onclick="executeConfirmDialog()" class="px-4 py-2 rounded-xl text-xs font-bold text-white shadow-sm transition ${danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-red-600 hover:bg-red-700'}">
+            <button type="button" onclick="executeConfirmDialog()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm transition ${danger ? 'bg-[#B91C1C] hover:bg-[#E53935]' : 'bg-[#B91C1C] hover:bg-[#E53935]'}">
               ${escHtml(confirmText)}
             </button>
           </div>
         </div>
       `);
+    }
+
+    function getUserInitials(name) {
+      const parts = String(name || 'ST').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'ST';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function getStudentAvatarSrc(user) {
+      if (!user) return '';
+      return sanitizeImageSrc(user.avatarUrl || user.photoUrl || '');
+    }
+
+    function renderProfileAvatar(user, sizePx = 40, extraClasses = '') {
+      const initials = escHtml(getUserInitials(user && user.name));
+      const avatarSrc = getStudentAvatarSrc(user);
+      const sizeStyle = `width:${sizePx}px;height:${sizePx}px;`;
+      if (avatarSrc) {
+        return `
+          <span style="${sizeStyle}" class="relative inline-flex items-center justify-center rounded-full overflow-hidden bg-[#B91C1C] text-white font-extrabold shrink-0 ${extraClasses}">
+            <img src="${escHtml(avatarSrc)}" alt="${escHtml((user && user.name) || 'Profile')}" class="w-full h-full object-cover" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');" />
+            <span class="hidden text-xs tracking-wide">${initials}</span>
+          </span>
+        `;
+      }
+      const fontCls = sizePx >= 56 ? 'text-lg' : 'text-xs';
+      return `
+        <span style="${sizeStyle}" class="inline-flex items-center justify-center rounded-full bg-[#B91C1C] text-white font-extrabold tracking-wide shrink-0 ${fontCls} ${extraClasses}">
+          ${initials}
+        </span>
+      `;
+    }
+
+    function confirmLogout() {
+      state.profileMenuOpen = false;
+      showConfirmDialog({
+        title: 'Confirm Logout',
+        message: 'Are you sure you want to log out of your account?',
+        confirmText: 'Logout',
+        danger: true,
+        onConfirm: () => {
+          handleLogout();
+        }
+      });
+    }
+
+    function toggleProfileMenu(force) {
+      if (!state.currentUser) return;
+      state.profileMenuOpen = typeof force === 'boolean' ? force : !state.profileMenuOpen;
+      render();
+    }
+
+    function closeProfileMenu() {
+      if (!state.profileMenuOpen) return;
+      state.profileMenuOpen = false;
+      render();
+    }
+
+    function selectProfileMenuAction(action) {
+      state.profileMenuOpen = false;
+      if (action === 'logout') {
+        confirmLogout();
+        return;
+      }
+      navigate(action);
     }
 
     function executeConfirmDialog() {
@@ -2177,7 +2244,11 @@
       }
       state.activeExam = null;
       state.currentUser = null;
-      state.view = 'landing';
+      state.view = 'auth';
+      state.authMode = 'login';
+      state.activeRoute = 'dashboard';
+      state.profileMenuOpen = false;
+      state.mobileSidebarOpen = false;
       state.editingPaperId = null;
       state.viewingResultId = null;
       render();
@@ -2218,10 +2289,18 @@
     }
 
     function navigate(route) {
+      if (!state.currentUser) {
+        state.view = 'auth';
+        state.authMode = 'login';
+        state.profileMenuOpen = false;
+        render();
+        return;
+      }
       state.activeRoute = route;
       state.editingPaperId = null;
       state.viewingResultId = null;
       state.mobileSidebarOpen = false;
+      state.profileMenuOpen = false;
       render();
     }
 
@@ -2279,7 +2358,7 @@
                   <div class="text-xs text-slate-400 truncate">${escHtml(user.id)}</div>
                 </div>
               </div>
-              <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-xs font-semibold transition">
+              <button type="button" onclick="confirmLogout()" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-xs font-semibold transition">
                 <i data-lucide="log-out" class="w-3.5 h-3.5"></i> ${t('logout')}
               </button>
             </div>
@@ -2288,20 +2367,20 @@
           <!-- Main Content Area -->
           <div class="flex-1 flex flex-col min-w-0">
             <!-- Top Header Bar -->
-            <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 h-16 flex items-center justify-between no-print">
-              <div class="flex items-center gap-3">
-                <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+            <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB] px-4 sm:px-8 h-16 flex items-center justify-between no-print">
+              <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 shrink-0" aria-label="Open menu">
                   <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
-                <div>
-                  <h2 class="text-sm sm:text-base font-bold text-slate-900 truncate max-w-[200px] sm:max-w-md">
+                <div class="min-w-0">
+                  <h2 class="text-sm sm:text-base font-bold text-slate-900 truncate max-w-[165px] sm:max-w-md">
                     ${escHtml(state.data.settings.instituteName)}
                   </h2>
                   <p class="text-[11px] text-slate-500 hidden sm:block">${escHtml(state.data.settings.academicYear)}</p>
                 </div>
               </div>
 
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <!-- Role Badge -->
                 <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${isAdmin ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
                   <span class="w-1.5 h-1.5 rounded-full ${isAdmin ? 'bg-red-600' : 'bg-emerald-600'}"></span>
@@ -2309,14 +2388,97 @@
                 </span>
 
                 <!-- Bilingual Language Toggle -->
-                <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200/70">
-                  <button onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${state.lang === 'en' ? 'bg-white text-red-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'}">
+                <div class="flex items-center bg-[#F5F5F5] rounded-xl p-1 border border-[#E5E7EB]">
+                  <button type="button" onclick="setLanguage('en')" class="px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition ${state.lang === 'en' ? 'bg-white text-[#B91C1C] shadow-sm' : 'text-[#6B7280] hover:text-[#202124]'}">
                     EN
                   </button>
-                  <button onclick="setLanguage('si')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${state.lang === 'si' ? 'bg-white text-red-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'}">
+                  <button type="button" onclick="setLanguage('si')" class="px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition ${state.lang === 'si' ? 'bg-white text-[#B91C1C] shadow-sm' : 'text-[#6B7280] hover:text-[#202124]'}">
                     සිං
                   </button>
                 </div>
+
+                ${!isAdmin ? `
+                  <!-- Student Profile Avatar & Responsive Dropdown / Mobile Bottom Sheet -->
+                  <div class="relative">
+                    <button
+                      type="button"
+                      id="student-profile-menu-btn"
+                      onclick="toggleProfileMenu()"
+                      aria-haspopup="menu"
+                      aria-expanded="${state.profileMenuOpen ? 'true' : 'false'}"
+                      aria-label="Open profile menu"
+                      class="group inline-flex items-center gap-1.5 rounded-full p-0.5 pr-1 sm:pr-2 border border-[#E5E7EB] bg-white hover:border-[#B91C1C] hover:bg-[#FEF2F2]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C] transition cursor-pointer"
+                    >
+                      ${renderProfileAvatar(user, 38, 'ring-2 ring-white')}
+                      <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#6B7280] group-hover:text-[#B91C1C] transition-transform duration-150 ${state.profileMenuOpen ? 'rotate-180 text-[#B91C1C]' : ''}"></i>
+                    </button>
+
+                    ${state.profileMenuOpen ? `
+                      <!-- Backdrop (click outside to close on both mobile & desktop) -->
+                      <div onclick="closeProfileMenu()" class="fixed inset-0 z-40 bg-[#202124]/40 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none" aria-hidden="true"></div>
+
+                      <!-- Mobile Bottom Sheet / Desktop Right-Aligned Dropdown -->
+                      <div
+                        id="student-profile-menu"
+                        role="menu"
+                        aria-labelledby="student-profile-menu-btn"
+                        class="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl bg-white border-t border-[#E5E7EB] shadow-2xl p-4 pb-6 sm:inset-x-auto sm:bottom-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-64 sm:rounded-2xl sm:border sm:border-[#E5E7EB] sm:shadow-xl sm:p-2 max-w-full"
+                      >
+                        <!-- Mobile drag handle -->
+                        <div class="w-10 h-1 rounded-full bg-[#E5E7EB] mx-auto mb-3 sm:hidden" aria-hidden="true"></div>
+
+                        <!-- Student Identity Summary -->
+                        <div class="flex items-center gap-3 px-2.5 py-2.5 border-b border-[#E5E7EB] mb-1.5">
+                          ${renderProfileAvatar(user, 40)}
+                          <div class="min-w-0 flex-1">
+                            <div class="text-sm font-extrabold text-[#202124] truncate">${escHtml(user.name)}</div>
+                            <div class="text-xs text-[#6B7280] truncate">
+                              <span class="font-mono font-semibold text-[#B91C1C]">${escHtml(user.id)}</span>${examYearUserLabel(user) ? ` <span aria-hidden="true">·</span> ${escHtml(examYearUserLabel(user))}` : ''}
+                            </div>
+                          </div>
+                          <button type="button" onclick="closeProfileMenu()" class="sm:hidden p-2 rounded-xl text-[#6B7280] hover:bg-[#F5F5F5]" aria-label="Close menu">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                          </button>
+                        </div>
+
+                        <!-- Menu Items -->
+                        <div class="space-y-1">
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onclick="selectProfileMenuAction('profile')"
+                            class="w-full flex items-center gap-3 px-3 py-3 sm:py-2.5 rounded-xl text-left text-sm font-semibold transition ${state.activeRoute === 'profile' ? 'bg-[#FEF2F2] text-[#B91C1C]' : 'text-[#202124] hover:bg-[#F5F5F5]'}"
+                          >
+                            <i data-lucide="user-circle" class="w-4 h-4 ${state.activeRoute === 'profile' ? 'text-[#B91C1C]' : 'text-[#6B7280]'} shrink-0"></i>
+                            <span class="flex-1">My Profile</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onclick="selectProfileMenuAction('student-settings')"
+                            class="w-full flex items-center gap-3 px-3 py-3 sm:py-2.5 rounded-xl text-left text-sm font-semibold transition ${(state.activeRoute === 'student-settings' || state.activeRoute === 'settings') ? 'bg-[#FEF2F2] text-[#B91C1C]' : 'text-[#202124] hover:bg-[#F5F5F5]'}"
+                          >
+                            <i data-lucide="settings" class="w-4 h-4 ${(state.activeRoute === 'student-settings' || state.activeRoute === 'settings') ? 'text-[#B91C1C]' : 'text-[#6B7280]'} shrink-0"></i>
+                            <span class="flex-1">Settings</span>
+                          </button>
+
+                          <div class="my-1.5 border-t border-[#E5E7EB]" role="separator"></div>
+
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onclick="selectProfileMenuAction('logout')"
+                            class="w-full flex items-center gap-3 px-3 py-3 sm:py-2.5 rounded-xl text-left text-sm font-bold text-[#B91C1C] hover:bg-[#FEF2F2] transition"
+                          >
+                            <i data-lucide="log-out" class="w-4 h-4 text-[#B91C1C] shrink-0"></i>
+                            <span class="flex-1">Logout</span>
+                          </button>
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
               </div>
             </header>
 
@@ -5515,52 +5677,118 @@
     // 9.6 Student Profile Page (StudentProfilePage.tsx equivalent)
     function renderStudentProfilePage() {
       const u = state.currentUser;
+      if (!u) return '';
       return `
         <div class="max-w-xl space-y-6">
           <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">${t('profile')}</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Your registered student credentials and batch information.</p>
+            <h1 class="text-2xl font-extrabold text-[#202124]">${t('profile')}</h1>
+            <p class="text-sm text-[#6B7280] mt-0.5">Your registered student credentials and batch information.</p>
           </div>
 
-          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-5">
-            <div class="flex items-center gap-4 pb-5 border-b border-slate-100">
-              <div class="w-16 h-16 rounded-2xl bg-red-600 text-white font-extrabold text-xl flex items-center justify-center">
-                ${escHtml(u.name.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase())}
-              </div>
+          <div class="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-sm space-y-5">
+            <div class="flex items-center gap-4 pb-5 border-b border-[#E5E7EB]">
+              ${renderProfileAvatar(u, 64)}
               <div>
-                <h2 class="text-lg font-extrabold text-slate-900">${escHtml(u.name)}</h2>
-                <p class="text-xs font-mono text-red-600 font-bold">${escHtml(u.id)}</p>
+                <h2 class="text-lg font-extrabold text-[#202124]">${escHtml(u.name)}</h2>
+                <p class="text-xs font-mono text-[#B91C1C] font-bold">${escHtml(u.id)}</p>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <div class="text-xs font-bold uppercase text-slate-400">Email Address</div>
-                <div class="font-semibold text-slate-800 mt-0.5">${u.email}</div>
+                <div class="text-xs font-bold uppercase text-[#6B7280]">Email Address</div>
+                <div class="font-semibold text-[#202124] mt-0.5 break-all">${escHtml(u.email)}</div>
               </div>
               <div>
-                <div class="text-xs font-bold uppercase text-slate-400">Exam Year</div>
-                <div class="font-semibold text-slate-800 mt-0.5">${examYearUserLabel(u) || 'Not assigned'}</div>
+                <div class="text-xs font-bold uppercase text-[#6B7280]">Exam Year</div>
+                <div class="font-semibold text-[#202124] mt-0.5">${escHtml(examYearUserLabel(u) || 'Not assigned')}</div>
               </div>
               <div>
-                <div class="text-xs font-bold uppercase text-slate-400">Contact Number</div>
-                <div class="font-semibold text-slate-800 mt-0.5">${u.phone || 'Not provided'}</div>
+                <div class="text-xs font-bold uppercase text-[#6B7280]">Contact Number</div>
+                <div class="font-semibold text-[#202124] mt-0.5">${escHtml(u.phone || 'Not provided')}</div>
               </div>
               <div>
-                <div class="text-xs font-bold uppercase text-slate-400">Enrollment Status</div>
-                <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">${u.status}</span>
+                <div class="text-xs font-bold uppercase text-[#6B7280]">Enrollment Status</div>
+                <div class="font-semibold text-[#202124] mt-0.5">${escHtml(u.status)}</div>
               </div>
             </div>
           </div>
 
-          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3">
-            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <div class="rounded-2xl border border-[#E5E7EB] bg-[#F5F5F5] p-4 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-white border border-[#E5E7EB] text-[#B91C1C] flex items-center justify-center shrink-0">
               <i data-lucide="lock-keyhole" class="w-4 h-4"></i>
             </div>
             <div>
-              <h3 class="text-sm font-extrabold text-amber-900">Password managed by Admin</h3>
-              <p class="text-xs leading-5 text-amber-800 mt-1">Your assigned password cannot be changed from the student portal. Keep using the password provided by your Admin. If you forget it, contact the Admin to request a reset.</p>
+              <h3 class="text-sm font-extrabold text-[#202124]">Password managed by Admin</h3>
+              <p class="text-xs leading-5 text-[#6B7280] mt-1">Your assigned password cannot be changed from the student portal. Keep using the password provided by your Admin. If you forget it, contact the Admin to request a reset.</p>
             </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 9.7 Student Account Settings Page
+    function renderStudentSettingsPage() {
+      const u = state.currentUser;
+      if (!u) return '';
+      const cls = 'w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-sm outline-none focus:border-[#B91C1C]';
+      const lab = 'block text-xs font-bold uppercase text-[#6B7280] mb-1';
+      return `
+        <div class="max-w-2xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold text-[#202124]">Account Settings</h1>
+            <p class="text-sm text-[#6B7280] mt-0.5">Manage your language preference, personal contact details, and session security.</p>
+          </div>
+
+          <!-- Language Preference -->
+          <div class="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-sm space-y-4">
+            <div>
+              <h2 class="text-base font-extrabold text-[#202124]">Portal Language</h2>
+              <p class="text-xs text-[#6B7280] mt-0.5">Choose your preferred display language across the student portal.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 max-w-sm">
+              <button type="button" onclick="setLanguage('en')" class="py-2.5 px-4 rounded-xl border text-xs font-bold transition ${state.lang === 'en' ? 'bg-[#B91C1C] text-white border-[#B91C1C]' : 'bg-white text-[#202124] border-[#E5E7EB] hover:border-[#B91C1C]'}">
+                English
+              </button>
+              <button type="button" onclick="setLanguage('si')" class="py-2.5 px-4 rounded-xl border text-xs font-bold transition ${state.lang === 'si' ? 'bg-[#B91C1C] text-white border-[#B91C1C]' : 'bg-white text-[#202124] border-[#E5E7EB] hover:border-[#B91C1C]'}">
+                සිංහල
+              </button>
+            </div>
+          </div>
+
+          <!-- Contact & Personal Details -->
+          <div class="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-sm">
+            <h2 class="text-base font-extrabold text-[#202124]">Personal Contact Information</h2>
+            <p class="text-xs text-[#6B7280] mt-0.5">Update your NIC, WhatsApp number, and residential address visible to your teacher.</p>
+            <form onsubmit="saveMyProfile(event)" class="space-y-4 mt-4">
+              <div>
+                <label class="${lab}">NIC Number</label>
+                <input type="text" id="my-nic" maxlength="12" value="${escHtml(u.nic || '')}" placeholder="e.g. 200512345678 or 951234567V" class="${cls} font-mono" />
+              </div>
+              <div>
+                <label class="${lab}">WhatsApp Number</label>
+                <input type="tel" id="my-wa" maxlength="16" value="${escHtml(u.whatsapp || '')}" placeholder="e.g. 0771234567" class="${cls}" />
+              </div>
+              <div>
+                <label class="${lab}">Address</label>
+                <textarea id="my-address" rows="3" maxlength="300" placeholder="House no, street, city" class="${cls}">${escHtml(u.address || '')}</textarea>
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" id="my-save" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#B91C1C] hover:bg-[#E53935] text-white shadow-sm transition">Save Changes</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Account Session & Security -->
+          <div class="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-base font-extrabold text-[#202124]">Session &amp; Security</h2>
+              <p class="text-xs text-[#6B7280] mt-0.5">Signed in as <span class="font-mono font-semibold text-[#202124]">${escHtml(u.id)}</span>. Your exam history and results stay safely stored on logout.</p>
+            </div>
+            <button type="button" onclick="confirmLogout()" class="px-4 py-2.5 rounded-xl bg-[#FEF2F2] hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white border border-[#FECACA] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 transition">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+              <span>Logout</span>
+            </button>
           </div>
         </div>
       `;
@@ -5636,6 +5864,10 @@
           case 'profile':
             pageHtml = renderStudentProfilePage();
             break;
+          case 'student-settings':
+          case 'settings':
+            pageHtml = renderStudentSettingsPage();
+            break;
           case 'dashboard':
           default:
             pageHtml = renderStudentDashboard();
@@ -5650,6 +5882,13 @@
 
     // Allow separately loaded modules to request a redraw using this app's real renderer.
     window.addEventListener('pdfx-admin-refresh', function () { render(); });
+
+    // Close open profile dropdown when pressing Escape
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && state.profileMenuOpen) {
+        closeProfileMenu();
+      }
+    });
 
     // Boot Application
     window.addEventListener('DOMContentLoaded', () => {
@@ -6083,10 +6322,12 @@
           throw new Error('Your student account is currently inactive. Contact Admin.');
         }
         var me = mapStudent(st.data);
+        me.avatarUrl = (user && user.user_metadata && (user.user_metadata.avatar_url || user.user_metadata.picture)) || '';
         await loadStudentData(me);
         state.currentUser = me;
       }
       state.activeRoute = 'dashboard';
+      state.profileMenuOpen = false;
       state.editingPaperId = null;
       state.viewingResultId = null;
       state.activeExam = null;
@@ -6145,11 +6386,24 @@
   };
 
   var originalLogout = window.handleLogout;
-  window.handleLogout = function () {
-    sb.auth.signOut().catch(function () {});
-    state.data = emptyData();
-    originalLogout();
-    loadPublic().then(function () { if (!state.currentUser) render(); });
+  var loggingOut = false;
+  window.handleLogout = async function () {
+    if (loggingOut) return;
+    loggingOut = true;
+    state.profileMenuOpen = false;
+    try {
+      var res = await sb.auth.signOut();
+      if (res && res.error) throw res.error;
+      state.data = emptyData();
+      originalLogout();
+      showToast('You have been logged out.', 'info');
+      loadPublic().then(function () { if (!state.currentUser) render(); });
+    } catch (err) {
+      console.error('Logout error:', err);
+      showToast('Could not sign out: ' + ((err && err.message) || 'Please check your connection and try again.'), 'error');
+    } finally {
+      loggingOut = false;
+    }
   };
 
   // No public registration, no demo logins.
@@ -6567,9 +6821,11 @@
      Start-up: restore saved login or show the landing page
      --------------------------------------------------------------- */
   sb.auth.onAuthStateChange(function (event) {
-    if (event === 'SIGNED_OUT' && state.currentUser) {
+    if (event === 'SIGNED_OUT' && state.currentUser && !loggingOut) {
       showToast('Your session has ended. Please sign in again.', 'info');
-      window.handleLogout();
+      state.data = emptyData();
+      originalLogout();
+      loadPublic().then(function () { if (!state.currentUser) render(); });
     }
   });
 
@@ -6925,6 +7181,7 @@
   function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   window.renderStudentProfilePage = function () {
     var u = state.currentUser;
+    if (!u) return '';
     var cls = 'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-red-500';
     var lab = 'block text-xs font-bold uppercase text-slate-600 mb-1';
     var done = u.nic && u.whatsapp && u.address;

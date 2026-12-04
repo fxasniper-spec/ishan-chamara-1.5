@@ -654,7 +654,7 @@
     /* ==========================================================================
        4. SHARED UI COMPONENTS (Brand Emblem, Toasts, Confirm Dialog & Modals)
        ========================================================================== */
-    function getBrandEmblem(size = 40) {
+    function renderDefaultBrandSvg(size = 40) {
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
           <rect width="48" height="48" rx="12" fill="url(#academy_red_grad)" />
@@ -672,6 +672,20 @@
           </defs>
         </svg>
       `;
+    }
+
+    function getBrandEmblem(size = 40) {
+      const cfg = (typeof getLandingConfig === 'function') ? getLandingConfig() : {};
+      const logoSrc = (typeof sanitizeImageSrc === 'function') ? sanitizeImageSrc(cfg.logoUrl) : '';
+      if (logoSrc) {
+        return `
+          <span class="inline-flex shrink-0 items-center justify-center">
+            <img src="${escHtml(logoSrc)}" alt="Academy Logo" width="${size}" height="${size}" style="width:${size}px;height:${size}px;" class="rounded-xl object-contain bg-white border border-[#E5E7EB]" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');" />
+            <span class="hidden shrink-0">${renderDefaultBrandSvg(size)}</span>
+          </span>
+        `;
+      }
+      return renderDefaultBrandSvg(size);
     }
 
     function escHtml(v) {
@@ -794,6 +808,11 @@
     }
 
     const DEFAULT_LANDING_CONFIG = {
+      logoUrl: '',
+      teacherPhotoUrl: '',
+      showHeroPhoto: true,
+      showAboutPhoto: true,
+
       heroEyebrow: 'G.C.E. A/L Accountancy · 2027 & 2028 Batches',
       heroTitlePrefix: 'Master Accounting.',
       heroTitleHighlight: 'Build Your Future.',
@@ -995,6 +1014,20 @@
       if (/^https?:\/\//i.test(s) || /^tel:/i.test(s) || /^mailto:/i.test(s)) return s;
       if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(s)) return 'https://' + s;
       return '';
+    }
+
+    function sanitizeImageSrc(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
+      if (/^https?:\/\//i.test(s)) return s;
+      if (/^(\.\/)?assets\/[a-zA-Z0-9._\/-]+$/.test(s) && !s.includes('..')) return s;
+      return '';
+    }
+
+    function getTeacherPhotoSrc() {
+      const cfg = getLandingConfig();
+      return sanitizeImageSrc(cfg.teacherPhotoUrl) || TEACHER_PHOTO_SRC;
     }
 
     function openCourseModal(courseId) {
@@ -1310,6 +1343,10 @@
       const isSi = state.lang === 'si';
       const activeTab = state.platformTab || 'mcq';
       const cfg = getLandingConfig();
+      const teacherPhotoSrc = getTeacherPhotoSrc();
+      const hasHeroPhoto = cfg.showHeroPhoto !== false;
+      const hasHeroMedia = hasHeroPhoto || cfg.showHeroSideCards;
+      const hasAboutMedia = (cfg.showAboutPhoto !== false) || (cfg.showTeacherPhone && (cfg.teacherPhone || '075 0917 954'));
       const instituteName = (state.data && state.data.settings && state.data.settings.instituteName) || 'Ishan Chamara Accounting Classes';
       const contactEmail = (state.data && state.data.settings && state.data.settings.contactEmail) || '';
       const phoneDisplay = cfg.teacherPhone || '075 0917 954';
@@ -1390,7 +1427,7 @@
           <!-- A. HERO SECTION -->
           <section class="bg-white border-b border-[#E5E7EB] py-12 sm:py-16 lg:py-20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              <div class="lg:col-span-6 space-y-6">
+              <div class="${hasHeroMedia ? 'lg:col-span-6' : 'lg:col-span-10'} space-y-6">
                 ${cfg.heroEyebrow ? `
                   <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">
                     ${isSi && cfg.heroEyebrow === DEFAULT_LANDING_CONFIG.heroEyebrow ? '2027 සහ 2028 උසස් පෙළ ගිණුම්කරණය' : escHtml(cfg.heroEyebrow)}
@@ -1440,62 +1477,66 @@
                 ` : ''}
               </div>
 
-              <div class="lg:col-span-6">
-                <div class="grid ${cfg.showHeroSideCards ? 'sm:grid-cols-12' : ''} gap-4 items-end">
-                  <div class="${cfg.showHeroSideCards ? 'sm:col-span-7' : 'max-w-md mx-auto w-full'}">
-                    <div class="teacher-portrait-frame">
-                      <img src="${TEACHER_PHOTO_SRC}" alt="${escHtml(cfg.teacherName || 'Ishan Chamara')} — Accountancy Teacher" class="h-[360px] sm:h-[400px]" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-                      <div class="hidden h-[360px] sm:h-[400px] rounded-[14px] bg-[#F5F5F5] flex flex-col items-center justify-center text-center p-6">
-                        <div class="w-16 h-16 rounded-2xl bg-[#B91C1C] text-white font-extrabold text-xl flex items-center justify-center mb-3">IC</div>
-                        <div class="font-extrabold text-[#202124]">${escHtml(cfg.teacherName || 'Ishan Chamara')}</div>
-                        <div class="text-xs text-[#6B7280] mt-1">Accountancy Educator</div>
-                      </div>
-                      <div class="mt-3 px-2 pb-1 flex items-center justify-between gap-2">
-                        <div>
-                          <div class="text-sm font-extrabold text-[#202124]">${escHtml(cfg.teacherName || 'Ishan Chamara')}</div>
-                          ${cfg.heroTeacherSubtext ? `<div class="text-xs text-[#6B7280]">${escHtml(cfg.heroTeacherSubtext)}</div>` : ''}
+              ${hasHeroMedia ? `
+                <div class="lg:col-span-6">
+                  <div class="grid ${hasHeroPhoto && cfg.showHeroSideCards ? 'sm:grid-cols-12' : (!hasHeroPhoto && cfg.showHeroSideCards ? 'sm:grid-cols-2' : '')} gap-4 items-end">
+                    ${hasHeroPhoto ? `
+                      <div class="${cfg.showHeroSideCards ? 'sm:col-span-7' : 'max-w-md mx-auto w-full'}">
+                        <div class="teacher-portrait-frame">
+                          <img src="${escHtml(teacherPhotoSrc)}" alt="${escHtml(cfg.teacherName || 'Ishan Chamara')} — Accountancy Teacher" class="h-[360px] sm:h-[400px]" onerror="if(this.src.indexOf('${TEACHER_PHOTO_SRC}')===-1){this.src='${TEACHER_PHOTO_SRC}';}else{this.style.display='none'; this.nextElementSibling.classList.remove('hidden');}" />
+                          <div class="hidden h-[360px] sm:h-[400px] rounded-[14px] bg-[#F5F5F5] flex flex-col items-center justify-center text-center p-6">
+                            <div class="w-16 h-16 rounded-2xl bg-[#B91C1C] text-white font-extrabold text-xl flex items-center justify-center mb-3">IC</div>
+                            <div class="font-extrabold text-[#202124]">${escHtml(cfg.teacherName || 'Ishan Chamara')}</div>
+                            <div class="text-xs text-[#6B7280] mt-1">Accountancy Educator</div>
+                          </div>
+                          <div class="mt-3 px-2 pb-1 flex items-center justify-between gap-2">
+                            <div>
+                              <div class="text-sm font-extrabold text-[#202124]">${escHtml(cfg.teacherName || 'Ishan Chamara')}</div>
+                              ${cfg.heroTeacherSubtext ? `<div class="text-xs text-[#6B7280]">${escHtml(cfg.heroTeacherSubtext)}</div>` : ''}
+                            </div>
+                            ${cfg.heroTeacherBadge ? `<span class="px-2.5 py-1 rounded-lg bg-[#FEF2F2] text-[#B91C1C] text-[11px] font-bold">${escHtml(cfg.heroTeacherBadge)}</span>` : ''}
+                          </div>
                         </div>
-                        ${cfg.heroTeacherBadge ? `<span class="px-2.5 py-1 rounded-lg bg-[#FEF2F2] text-[#B91C1C] text-[11px] font-bold">${escHtml(cfg.heroTeacherBadge)}</span>` : ''}
                       </div>
-                    </div>
+                    ` : ''}
+
+                    ${cfg.showHeroSideCards ? `
+                      <div class="${hasHeroPhoto ? 'sm:col-span-5' : 'sm:col-span-2 grid sm:grid-cols-2'} space-y-4 ${!hasHeroPhoto ? 'sm:space-y-0 gap-4' : ''}">
+                        <div class="bg-[#F5F5F5] border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
+                          <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">Accounting Ledger</span>
+                            <i data-lucide="scale" class="w-4 h-4 text-[#B91C1C]"></i>
+                          </div>
+                          <div class="bg-white border border-[#E5E7EB] rounded-xl p-3 space-y-2 text-xs">
+                            <div class="flex justify-between font-bold text-[#202124] border-b border-[#E5E7EB] pb-1.5">
+                              <span>Dr / Cr Balance</span>
+                              <span class="text-[#B91C1C] font-mono">BALANCED</span>
+                            </div>
+                            <div class="flex justify-between text-[#6B7280] font-mono tabular-nums">
+                              <span>Assets</span>
+                              <span class="text-[#202124] font-semibold">Equity + Liabilities</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3 shadow-sm">
+                          <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#202124]">Online Exam Portal</span>
+                            <span class="font-mono text-[11px] font-bold text-[#B91C1C]">MCQ + PDF</span>
+                          </div>
+                          <p class="text-xs text-[#6B7280] leading-relaxed">
+                            Timed assessments, automatic grading, and batch progress insights built for 200+ concurrent students.
+                          </p>
+                          <button type="button" onclick="openAuthView('login')" class="w-full py-2.5 px-3 rounded-xl bg-[#202124] hover:bg-[#B91C1C] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            <span>Open Student Portal</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                      </div>
+                    ` : ''}
                   </div>
-
-                  ${cfg.showHeroSideCards ? `
-                    <div class="sm:col-span-5 space-y-4">
-                      <div class="bg-[#F5F5F5] border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
-                        <div class="flex items-center justify-between">
-                          <span class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">Accounting Ledger</span>
-                          <i data-lucide="scale" class="w-4 h-4 text-[#B91C1C]"></i>
-                        </div>
-                        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3 space-y-2 text-xs">
-                          <div class="flex justify-between font-bold text-[#202124] border-b border-[#E5E7EB] pb-1.5">
-                            <span>Dr / Cr Balance</span>
-                            <span class="text-[#B91C1C] font-mono">BALANCED</span>
-                          </div>
-                          <div class="flex justify-between text-[#6B7280] font-mono tabular-nums">
-                            <span>Assets</span>
-                            <span class="text-[#202124] font-semibold">Equity + Liabilities</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3 shadow-sm">
-                        <div class="flex items-center justify-between">
-                          <span class="text-[11px] font-bold uppercase tracking-wider text-[#202124]">Online Exam Portal</span>
-                          <span class="font-mono text-[11px] font-bold text-[#B91C1C]">MCQ + PDF</span>
-                        </div>
-                        <p class="text-xs text-[#6B7280] leading-relaxed">
-                          Timed assessments, automatic grading, and batch progress insights built for 200+ concurrent students.
-                        </p>
-                        <button type="button" onclick="openAuthView('login')" class="w-full py-2.5 px-3 rounded-xl bg-[#202124] hover:bg-[#B91C1C] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                          <span>Open Student Portal</span>
-                          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                        </button>
-                      </div>
-                    </div>
-                  ` : ''}
                 </div>
-              </div>
+              ` : ''}
             </div>
           </section>
 
@@ -1503,24 +1544,28 @@
           ${cfg.showAboutSection ? `
             <section id="about-teacher" class="bg-[#F5F5F5] border-b border-[#E5E7EB] py-16 sm:py-20">
               <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-                <div class="lg:col-span-4 space-y-4">
-                  <div class="teacher-portrait-frame max-w-sm mx-auto lg:mx-0">
-                    <img src="${TEACHER_PHOTO_SRC}" alt="${escHtml(cfg.teacherName)} — Accountancy Teacher Portrait" class="h-[340px]" loading="lazy" />
-                  </div>
-                  ${cfg.showTeacherPhone && phoneDisplay ? `
-                    <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 flex items-center justify-between max-w-sm mx-auto lg:mx-0">
-                      <div>
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Direct Inquiry</div>
-                        <div class="text-sm font-extrabold text-[#202124] font-mono mt-0.5">${escHtml(phoneDisplay)}</div>
+                ${hasAboutMedia ? `
+                  <div class="lg:col-span-4 space-y-4">
+                    ${cfg.showAboutPhoto !== false ? `
+                      <div class="teacher-portrait-frame max-w-sm mx-auto lg:mx-0">
+                        <img src="${escHtml(teacherPhotoSrc)}" alt="${escHtml(cfg.teacherName)} — Accountancy Teacher Portrait" class="h-[340px]" loading="lazy" onerror="if(this.src.indexOf('${TEACHER_PHOTO_SRC}')===-1){this.src='${TEACHER_PHOTO_SRC}';}" />
                       </div>
-                      <a href="${telHref}" class="px-3.5 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
-                        <i data-lucide="phone" class="w-3.5 h-3.5"></i> Call
-                      </a>
-                    </div>
-                  ` : ''}
-                </div>
+                    ` : ''}
+                    ${cfg.showTeacherPhone && phoneDisplay ? `
+                      <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 flex items-center justify-between max-w-sm mx-auto lg:mx-0">
+                        <div>
+                          <div class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Direct Inquiry</div>
+                          <div class="text-sm font-extrabold text-[#202124] font-mono mt-0.5">${escHtml(phoneDisplay)}</div>
+                        </div>
+                        <a href="${telHref}" class="px-3.5 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+                          <i data-lucide="phone" class="w-3.5 h-3.5"></i> Call
+                        </a>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
 
-                <div class="lg:col-span-8 space-y-6">
+                <div class="${hasAboutMedia ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-6">
                   <div>
                     <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">About The Teacher</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
@@ -3829,6 +3874,8 @@
                     <p class="text-xs text-[#6B7280]">Instantly show or hide entire sections and feature blocks on the public landing page.</p>
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    ${renderVisibilityCheckbox('lp-showHeroPhoto', 'Hero Teacher Photo', 'Main teacher portrait frame on the top Hero banner.', cfg.showHeroPhoto !== false)}
+                    ${renderVisibilityCheckbox('lp-showAboutPhoto', 'About Section Portrait', 'Second teacher portrait in the About The Teacher section.', cfg.showAboutPhoto !== false)}
                     ${renderVisibilityCheckbox('lp-showHeroStats', 'Hero Live Stats Strip', 'Published papers, students & graded count under Hero buttons.', cfg.showHeroStats !== false)}
                     ${renderVisibilityCheckbox('lp-showHeroSideCards', 'Hero Side Info Cards', 'Accounting Ledger & Online Exam Portal cards next to portrait.', cfg.showHeroSideCards !== false)}
                     ${renderVisibilityCheckbox('lp-showAboutSection', 'About The Teacher Section', 'Teacher portrait, bio, inquiry box & credential cards.', cfg.showAboutSection !== false)}
@@ -3840,6 +3887,66 @@
                     ${renderVisibilityCheckbox('lp-showSuccessSection', 'Student Success Section', 'Live stats, academic milestones & testimonials wrapper.', cfg.showSuccessSection !== false)}
                     ${renderVisibilityCheckbox('lp-showLiveStats', 'Live Database Counters', 'Real-time Supabase exam, student & submission numbers.', cfg.showLiveStats !== false)}
                     ${renderVisibilityCheckbox('lp-showCtaSection', 'Bottom Call-To-Action Banner', 'Red banner with Join Classes & Student Portal buttons.', cfg.showCtaSection !== false)}
+                  </div>
+                </div>
+
+                <div class="pt-6 border-t border-[#E5E7EB] space-y-4">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-[#202124]">Academy Logo &amp; Teacher Portrait Photo</h3>
+                    <p class="text-xs text-[#6B7280]">Upload a custom Logo or Teacher Photo from your device (auto-compressed for fast loading) or paste an image URL.</p>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Logo Editor -->
+                    <div class="p-4 rounded-2xl border border-[#E5E7EB] bg-[#F5F5F5]/50 space-y-3">
+                      <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                          <div id="lp-logo-preview" class="w-12 h-12 rounded-xl bg-white border border-[#E5E7EB] flex items-center justify-center overflow-hidden shrink-0">
+                            ${getBrandEmblem(42)}
+                          </div>
+                          <div>
+                            <div class="text-xs font-extrabold text-[#202124]">Academy Logo</div>
+                            <div class="text-[11px] text-[#6B7280]">Shown in navbar, footer &amp; login</div>
+                          </div>
+                        </div>
+                        <button type="button" onclick="clearLandingMedia('logo')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#FEF2F2] text-[#6B7280] hover:text-[#B91C1C] border border-[#E5E7EB] text-[11px] font-bold transition">
+                          Default Logo
+                        </button>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <label class="px-3.5 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition">
+                          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                          <span>Upload Logo</span>
+                          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="handleLandingImageUpload('logo', this)" class="hidden" />
+                        </label>
+                        <input type="text" id="lp-logoUrl" value="${escHtml(cfg.logoUrl || '')}" oninput="refreshLandingMediaPreview('logo')" placeholder="Or paste https://... URL (blank = default)" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs outline-none focus:border-[#B91C1C]" />
+                      </div>
+                    </div>
+
+                    <!-- Teacher Photo Editor -->
+                    <div class="p-4 rounded-2xl border border-[#E5E7EB] bg-[#F5F5F5]/50 space-y-3">
+                      <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                          <div class="w-12 h-14 rounded-xl bg-white border border-[#E5E7EB] overflow-hidden shrink-0">
+                            <img id="lp-photo-preview" src="${escHtml(getTeacherPhotoSrc())}" alt="Teacher Portrait Preview" class="w-full h-full object-cover object-top" onerror="this.src='${TEACHER_PHOTO_SRC}'" />
+                          </div>
+                          <div>
+                            <div class="text-xs font-extrabold text-[#202124]">Teacher Portrait Photo</div>
+                            <div class="text-[11px] text-[#6B7280]">Shown in Hero &amp; About sections</div>
+                          </div>
+                        </div>
+                        <button type="button" onclick="clearLandingMedia('photo')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#FEF2F2] text-[#6B7280] hover:text-[#B91C1C] border border-[#E5E7EB] text-[11px] font-bold transition">
+                          Default Photo
+                        </button>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <label class="px-3.5 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition">
+                          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                          <span>Upload Photo</span>
+                          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="handleLandingImageUpload('photo', this)" class="hidden" />
+                        </label>
+                        <input type="text" id="lp-teacherPhotoUrl" value="${escHtml(cfg.teacherPhotoUrl || '')}" oninput="refreshLandingMediaPreview('photo')" placeholder="Or paste https://... URL (blank = default)" class="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs outline-none focus:border-[#B91C1C]" />
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -4344,6 +4451,11 @@
         : base.testimonials;
 
       return Object.assign({}, base, {
+        logoUrl: sanitizeImageSrc(rawVal('lp-logoUrl', base.logoUrl)),
+        teacherPhotoUrl: sanitizeImageSrc(rawVal('lp-teacherPhotoUrl', base.teacherPhotoUrl)),
+        showHeroPhoto: chk('lp-showHeroPhoto', base.showHeroPhoto !== false),
+        showAboutPhoto: chk('lp-showAboutPhoto', base.showAboutPhoto !== false),
+
         showHeroStats: chk('lp-showHeroStats', base.showHeroStats),
         showHeroSideCards: chk('lp-showHeroSideCards', base.showHeroSideCards),
         showAboutSection: chk('lp-showAboutSection', base.showAboutSection),
@@ -4410,6 +4522,101 @@
       if (passEl) state.data.settings.defaultPassMark = parseInt(passEl.value, 10) || 50;
       if (emailEl) state.data.settings.contactEmail = emailEl.value.trim();
       state.data.settings.landing = collectLandingFormValues();
+    }
+
+    function refreshLandingMediaPreview(kind) {
+      if (kind === 'logo') {
+        const inp = document.getElementById('lp-logoUrl');
+        const box = document.getElementById('lp-logo-preview');
+        if (!box) return;
+        const src = sanitizeImageSrc(inp ? inp.value : '');
+        box.innerHTML = src
+          ? `<img src="${escHtml(src)}" alt="Logo Preview" class="w-10 h-10 object-contain rounded-lg" onerror="this.style.display='none'" />`
+          : renderDefaultBrandSvg(42);
+      } else if (kind === 'photo') {
+        const inp = document.getElementById('lp-teacherPhotoUrl');
+        const img = document.getElementById('lp-photo-preview');
+        if (!img) return;
+        const src = sanitizeImageSrc(inp ? inp.value : '') || TEACHER_PHOTO_SRC;
+        img.src = src;
+      }
+    }
+
+    function clearLandingMedia(kind) {
+      if (kind === 'logo') {
+        const inp = document.getElementById('lp-logoUrl');
+        if (inp) inp.value = '';
+        refreshLandingMediaPreview('logo');
+        showToast('Default logo restored — click Save Settings to apply.', 'info');
+      } else if (kind === 'photo') {
+        const inp = document.getElementById('lp-teacherPhotoUrl');
+        if (inp) inp.value = '';
+        refreshLandingMediaPreview('photo');
+        showToast('Default photo restored — click Save Settings to apply.', 'info');
+      }
+    }
+
+    function handleLandingImageUpload(kind, inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type || '')) {
+        showToast('Please select a PNG, JPG, WEBP, or GIF image.', 'error');
+        inputEl.value = '';
+        return;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        showToast('Image is too large (max 12 MB).', 'error');
+        inputEl.value = '';
+        return;
+      }
+
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = function () {
+        try {
+          const maxDim = kind === 'logo' ? 160 : 720;
+          let w = img.naturalWidth || img.width || maxDim;
+          let h = img.naturalHeight || img.height || maxDim;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.max(1, Math.round(w * ratio));
+            h = Math.max(1, Math.round(h * ratio));
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          let dataUrl;
+          if (kind === 'logo') {
+            dataUrl = canvas.toDataURL('image/png');
+            if (dataUrl.length > 65000) {
+              const webpUrl = canvas.toDataURL('image/webp', 0.88);
+              if (webpUrl.startsWith('data:image/webp')) dataUrl = webpUrl;
+            }
+          } else {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          }
+
+          const targetId = kind === 'logo' ? 'lp-logoUrl' : 'lp-teacherPhotoUrl';
+          const target = document.getElementById(targetId);
+          if (target) target.value = dataUrl;
+          refreshLandingMediaPreview(kind);
+          showToast((kind === 'logo' ? 'Logo' : 'Photo') + ' ready! Click Save Settings to publish.');
+        } catch (err) {
+          showToast('Could not process image: ' + (err.message || err), 'error');
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+          inputEl.value = '';
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(objectUrl);
+        inputEl.value = '';
+        showToast('Failed to load selected image file.', 'error');
+      };
+      img.src = objectUrl;
     }
 
     function addLandingCourse() {

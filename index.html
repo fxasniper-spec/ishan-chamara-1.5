@@ -20,14 +20,16 @@
           mounted = true;
           var root = document.getElementById('root');
           if (!root) return;
-          var search = window.location.search || '';
+          var params = new URLSearchParams(window.location.search || '');
+          params.set('v', '20261204c');
+          var query = '?' + params.toString();
           var candidates = ['./portal/index.html', './public/portal/index.html'];
           var target = null;
           for (var i = 0; i < candidates.length; i++) {
             try {
-              var res = await fetch(candidates[i], { method: 'HEAD', cache: 'no-store' });
+              var res = await fetch(candidates[i] + query, { method: 'HEAD', cache: 'no-store' });
               if (res.ok) {
-                target = candidates[i] + search;
+                target = candidates[i] + query;
                 break;
               }
             } catch (e) {}

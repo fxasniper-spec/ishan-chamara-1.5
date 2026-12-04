@@ -4,8 +4,9 @@
  */
 
 export default function App() {
-  const search = typeof window !== 'undefined' ? window.location.search : '';
-  const portalSrc = `./portal/index.html${search}`;
+  const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+  params.set('v', '20261204c');
+  const portalSrc = `./portal/index.html?${params.toString()}`;
 
   return (
     <main className="w-screen h-screen overflow-hidden bg-white">
